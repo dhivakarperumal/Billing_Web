@@ -22,12 +22,13 @@ const AdminLayout = () => {
     }, []);
 
     return (
-        <div className="admin-root relative flex min-h-screen bg-gradient-to-br from-slate-100 via-rose-50/50 to-sky-50/80 text-slate-900 overflow-x-hidden">
+        <div className="admin-root relative flex min-h-screen bg-gradient-to-br from-rose-100/70 via-slate-100 to-sky-100/85 text-slate-900 overflow-x-hidden">
             {/* Shared Ambient Glass Backdrop */}
             <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-                <div className="absolute -top-28 -left-24 w-[28rem] h-[28rem] rounded-full bg-rose-300/30 blur-3xl" />
-                <div className="absolute top-1/4 -right-24 w-[26rem] h-[26rem] rounded-full bg-sky-300/30 blur-3xl" />
-                <div className="absolute -bottom-28 left-1/3 w-[26rem] h-[26rem] rounded-full bg-amber-200/25 blur-3xl" />
+                <div className="absolute -top-28 -left-24 w-[30rem] h-[30rem] rounded-full bg-rose-300/35 blur-3xl" />
+                <div className="absolute top-1/4 -right-24 w-[28rem] h-[28rem] rounded-full bg-sky-300/35 blur-3xl" />
+                <div className="absolute top-1/2 left-1/3 w-[24rem] h-[24rem] rounded-full bg-violet-300/25 blur-3xl" />
+                <div className="absolute -bottom-28 left-1/4 w-[28rem] h-[28rem] rounded-full bg-amber-200/35 blur-3xl" />
             </div>
 
             {/* Sidebar */}
@@ -47,7 +48,13 @@ const AdminLayout = () => {
         `}
             >
                 {/* Header */}
-                <Header onMenuClick={() => setSidebarOpen(true)} />
+                <div className="h-20 shrink-0">
+                    <Header
+                        onMenuClick={() => setSidebarOpen(true)}
+                        isLargeScreen={isLargeScreen}
+                        sidebarCollapsed={sidebarCollapsed}
+                    />
+                </div>
 
                 {/* Page Content */}
                 <main className="flex-1 p-4 sm:p-5 lg:p-6 overflow-y-auto">

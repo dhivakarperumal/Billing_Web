@@ -125,12 +125,16 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         `}
       >
         {/* Frosted Aurora Glass Background */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-b from-[#ffd9e6] via-[#f0e6ff] to-[#d9eeff]">
-          <div className="absolute -top-20 -left-16 w-64 h-64 rounded-full bg-[#D1225B]/35 blur-3xl" />
-          <div className="absolute top-1/3 -right-16 w-56 h-56 rounded-full bg-[#F25C27]/28 blur-3xl" />
-          <div className="absolute bottom-20 -left-16 w-60 h-60 rounded-full bg-violet-500/25 blur-3xl" />
-          <div className="absolute -bottom-20 right-0 w-56 h-56 rounded-full bg-sky-400/35 blur-3xl" />
-          <div className="absolute inset-0 bg-white/35 backdrop-blur-2xl" />
+        <div className="pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-br from-[#fecdd3] via-[#e9d5ff] to-[#bae6fd]">
+          <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-gradient-to-br from-[#D1225B]/45 to-[#F25C27]/35 blur-2xl" />
+          <div className="absolute top-1/4 -right-20 w-60 h-60 rounded-full bg-[#F25C27]/30 blur-3xl" />
+          <div className="absolute top-1/2 -left-20 w-64 h-64 rounded-full bg-purple-500/30 blur-3xl" />
+          <div className="absolute -bottom-20 -right-12 w-64 h-64 rounded-full bg-sky-500/35 blur-2xl" />
+          {/* Subtle glass rings & diagonal specular sheen */}
+          <div className="absolute -top-10 -right-10 w-44 h-44 rounded-full border border-white/45" />
+          <div className="absolute bottom-14 -left-12 w-48 h-48 rounded-full border border-white/40" />
+          <div className="absolute inset-0 bg-gradient-to-tr from-white/10 via-white/30 to-transparent" />
+          <div className="absolute inset-0 bg-white/25 backdrop-blur-2xl" />
         </div>
 
         {/* ========== LOGO ========== */}
@@ -175,7 +179,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         {/* ========== NAVIGATION ========== */}
         <nav className="relative z-10 flex-1 px-3 py-5 space-y-1.5 overflow-y-auto hide-scrollbar">
           {!collapsed && (
-            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500/80">
+            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-600/80">
               Menu
             </p>
           )}
@@ -200,7 +204,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                       ${
                         isMenuOpen || isAnyChildActive
                           ? "bg-white/85 backdrop-blur-xl text-slate-900 border-white shadow-[0_6px_18px_-6px_rgba(15,23,42,0.1)] ring-1 ring-rose-500/15"
-                          : "border-transparent text-slate-700 hover:bg-white/60 hover:border-white/85 hover:text-slate-900"
+                          : "border-transparent text-slate-800 hover:bg-white/70 hover:border-white/90 hover:text-slate-900"
                       }
                     `}
                   >
@@ -208,7 +212,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                       className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all ${
                         isMenuOpen || isAnyChildActive
                           ? "bg-rose-500/10 text-[#D1225B]"
-                          : "bg-transparent text-slate-500"
+                          : "bg-transparent text-slate-600"
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -306,7 +310,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   ${
                     isActive
                       ? "bg-white/90 backdrop-blur-xl text-slate-900 border-white shadow-[0_10px_24px_-8px_rgba(209,34,91,0.28)] ring-1 ring-rose-500/20"
-                      : "border-transparent text-slate-700 hover:bg-white/60 hover:border-white/85 hover:text-slate-900"
+                      : "border-transparent text-slate-800 hover:bg-white/70 hover:border-white/90 hover:text-slate-900"
                   }
                 `}
               >
@@ -317,7 +321,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all ${
                     isActive
                       ? "bg-gradient-to-br from-[#D1225B] to-[#F25C27] text-white shadow-md shadow-rose-500/30"
-                      : "bg-transparent text-slate-500"
+                      : "bg-transparent text-slate-600"
                   }`}
                 >
                   <Icon className="w-4 h-4" />

@@ -47,7 +47,7 @@ const pageTitles = {
   "/admin/settings/profile": "Profile",
 };
 
-const Header = ({ onMenuClick }) => {
+const Header = ({ onMenuClick, isLargeScreen, sidebarCollapsed }) => {
   const [showDropdown, setShowDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
@@ -317,10 +317,9 @@ const Header = ({ onMenuClick }) => {
 
   return (
     <header
-      className="sticky top-0 z-30 
-      bg-white/70 backdrop-blur-xl
-      border-b border-white/80
-      shadow-[0_4px_24px_-4px_rgba(15,23,42,0.05)]"
+      className={`fixed top-0 right-0 z-30 ${
+        isLargeScreen ? (sidebarCollapsed ? "left-20" : "left-72") : "left-0"
+      } bg-white/70 backdrop-blur-xl border-b border-white/80 shadow-[0_4px_24px_-4px_rgba(15,23,42,0.05)]`}
     >
       <div className="flex items-center justify-between px-4 py-3 sm:px-6">
         {/* LEFT */}
