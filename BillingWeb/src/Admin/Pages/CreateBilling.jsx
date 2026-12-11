@@ -266,7 +266,7 @@ const CreateBilling = () => {
         try {
             await api.post("/orders", formData);
             toast.success("Bill finalized!");
-            setTimeout(() => navigate("/admin/billing"), 1200);
+            setTimeout(() => navigate("/billing"), 1200);
         } catch (error) {
             toast.error("Failed to generate bill");
         } finally {
@@ -343,21 +343,34 @@ const CreateBilling = () => {
     };
 
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20 p-2 md:p-6 bg-slate-50 min-h-screen">
+        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20 min-h-screen">
             <input ref={barcodeInputRef} type="text" className="opacity-0 fixed pointer-events-none" onKeyDown={handleBarcodeScan} autoFocus />
 
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                    <button onClick={() => navigate(-1)} className="p-3 bg-white border border-gray-200 rounded-2xl text-gray-400 hover:text-primary transition-all shadow-sm"><FiArrowLeft size={20} /></button>
+                    <button
+                        type="button"
+                        onClick={() => navigate(-1)}
+                        className="p-3 glass-tile rounded-2xl text-slate-600 hover:text-[#D1225B] hover:bg-white transition-all cursor-pointer"
+                    >
+                        <FiArrowLeft size={19} />
+                    </button>
                     <div>
-                        <h1 className="text-2xl font-black text-slate-800">New Bill</h1>
-                        <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest mt-1">Quick Billing System</p>
+                        <div className="flex items-center gap-2">
+                            <p className="text-[10px] text-[#D1225B] font-black uppercase tracking-[0.2em]">Quick Billing System</p>
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${isScannerFocused ? 'bg-emerald-500/12 text-emerald-700' : 'bg-slate-200/70 text-slate-500'}`}>
+                                <span className={`w-1.5 h-1.5 rounded-full ${isScannerFocused ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
+                                {isScannerFocused ? 'Scanner Ready' : 'Scanner Idle'}
+                            </span>
+                        </div>
+                        <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">New Bill</h1>
                     </div>
                 </div>
-                <div className="flex items-center gap-3">
-                    <div className="relative hidden lg:block group">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-primary transition-colors">
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="relative hidden md:block group">
+                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#D1225B] transition-colors">
                             <FiSearch size={14} />
                         </div>
                         <input
@@ -374,35 +387,34 @@ const CreateBilling = () => {
                                     e.target.value = "";
                                 }
                             }}
-                            className="pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-[10px] font-black uppercase tracking-widest focus:ring-4 focus:ring-primary/10 transition-all outline-none w-48"
+                            className="pl-9 pr-4 py-2.5 bg-white/75 border border-white rounded-2xl text-[11px] font-bold text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-rose-300 transition-all outline-none w-52"
                         />
                         <datalist id="product-options">
                             {products.map(p => <option key={p.id} value={p.name} />)}
                         </datalist>
                     </div>
 
-
-                    <div className="relative hidden lg:block">
+                    <div className="relative hidden xl:block">
                         <select
                             value={dropdownValue}
                             onChange={(e) => {
                                 const productId = e.target.value;
                                 setDropdownValue(productId);
 
-                                const p = products.find(prod => prod.id === productId);
+                                const p = products.find(prod => String(prod.id) === String(productId));
                                 if (p) {
                                     if (selectMode) {
                                         toggleSelectItem(p);
                                     } else {
                                         handleProductClick(p);
                                     }
-                                    setDropdownValue(""); // reset after adding
+                                    setDropdownValue("");
                                 }
                             }}
-                            className="pl-3 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-[10px] font-black uppercase tracking-widest focus:ring-4 focus:ring-primary/10 transition-all outline-none w-48"
+                            className="pl-3.5 pr-8 py-2.5 glass-tile rounded-2xl text-[11px] font-bold text-slate-700 focus:bg-white transition-all outline-none w-48 cursor-pointer"
                         >
                             <option value="" disabled>
-                                Quick Select Product...
+                                Browse Product List...
                             </option>
 
                             {products.map((p) => (
@@ -413,56 +425,81 @@ const CreateBilling = () => {
                         </select>
                     </div>
 
-                    <button onClick={() => setShowCameraScanner(true)} className="p-3 bg-white border border-rose-100 rounded-2xl text-rose-500 hover:bg-rose-50 transition-all flex items-center gap-2">
-                        <FiCamera size={18} /> <span className="text-[10px] font-black uppercase tracking-widest hidden md:inline">Camera</span>
+                    <button
+                        type="button"
+                        onClick={() => setShowCameraScanner(true)}
+                        className="px-4 py-2.5 glass-tile rounded-2xl text-[#D1225B] hover:bg-white transition-all flex items-center gap-2 cursor-pointer"
+                    >
+                        <FiCamera size={17} /> <span className="text-[10px] font-black uppercase tracking-widest hidden sm:inline">Scan Barcode</span>
                     </button>
-
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                {/* Product Area */}
-                <div className="lg:col-span-8 space-y-8">
-                    <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Product & Cart Area */}
+                <div className="lg:col-span-8 space-y-6">
+                    {/* Customer Glass Card */}
+                    <div className="glass-panel p-5 sm:p-6 rounded-3xl space-y-4">
                         <div className="flex justify-between items-center">
-                            <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><FiUser className="text-primary" /> Customer</h3>
+                            <h3 className="text-[11px] font-black text-slate-600 uppercase tracking-[0.18em] flex items-center gap-2">
+                                <span className="w-7 h-7 rounded-xl glass-tile flex items-center justify-center text-[#D1225B]"><FiUser size={14} /></span>
+                                Customer Details
+                            </h3>
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <input type="text" placeholder="Name" value={formData.customer_name} onChange={(e) => setFormData(p => ({ ...p, customer_name: e.target.value }))} className="w-full px-5 py-3.5 bg-gray-50 rounded-xl focus:bg-white border-2 border-transparent focus:border-rose-100 transition-all text-sm font-bold" />
-                            <input type="text" placeholder="Phone" value={formData.customer_phone} onChange={(e) => setFormData(p => ({ ...p, customer_phone: e.target.value }))} className="w-full px-5 py-3.5 bg-gray-50 rounded-xl focus:bg-white border-2 border-transparent focus:border-rose-100 transition-all text-sm font-bold" />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="relative">
+                                <FiUser size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                <input
+                                    type="text"
+                                    placeholder="Customer Name"
+                                    value={formData.customer_name}
+                                    onChange={(e) => setFormData(p => ({ ...p, customer_name: e.target.value }))}
+                                    className="w-full pl-10 pr-4 py-3.5 bg-white/75 rounded-2xl focus:bg-white border border-white focus:border-rose-300 outline-none transition-all text-sm font-bold text-slate-800 placeholder:text-slate-400"
+                                />
+                            </div>
+                            <div className="relative">
+                                <FiPhone size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                <input
+                                    type="text"
+                                    placeholder="Phone Number"
+                                    value={formData.customer_phone}
+                                    onChange={(e) => setFormData(p => ({ ...p, customer_phone: e.target.value }))}
+                                    className="w-full pl-10 pr-4 py-3.5 bg-white/75 rounded-2xl focus:bg-white border border-white focus:border-rose-300 outline-none transition-all text-sm font-bold text-slate-800 placeholder:text-slate-400"
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm space-y-6">
-                        <div className="flex justify-between items-center mb-3">
-
-                            {/* Left Title */}
-                            <h3 className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                                <FiPackage className="text-rose-500" />
-                                Products
+                    {/* Products Browser Glass Card */}
+                    <div className="glass-panel p-5 sm:p-6 rounded-3xl space-y-4">
+                        <div className="flex flex-wrap justify-between items-center gap-3">
+                            <h3 className="flex items-center gap-2 text-[11px] font-black text-slate-600 uppercase tracking-[0.18em]">
+                                <span className="w-7 h-7 rounded-xl glass-tile flex items-center justify-center text-[#D1225B]"><FiPackage size={14} /></span>
+                                Products ({filteredProducts.length})
                             </h3>
 
-                            {/* Right Controls */}
                             <div className="flex items-center gap-2">
-
                                 {/* View Mode */}
-                                <div className="hidden sm:flex bg-gray-50 p-1 rounded-lg border border-gray-100 gap-1">
+                                <div className="hidden sm:inline-flex glass-tile p-1 rounded-xl gap-1">
                                     <button
+                                        type="button"
                                         onClick={() => setViewMode("grid")}
-                                        className={`px-3 py-1 rounded-md text-[8px] font-black uppercase tracking-wider transition-all
-        ${viewMode === "grid"
-                                                ? "bg-white shadow text-rose-500"
-                                                : "text-gray-400 hover:text-gray-600"}`}
+                                        className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                                            viewMode === "grid"
+                                                ? "bg-gradient-to-r from-[#D1225B] to-[#F25C27] text-white shadow-sm"
+                                                : "text-slate-500 hover:text-slate-800"
+                                        }`}
                                     >
                                         Grid
                                     </button>
-
                                     <button
+                                        type="button"
                                         onClick={() => setViewMode("table")}
-                                        className={`px-3 py-1 rounded-md text-[8px] font-black uppercase tracking-wider transition-all
-        ${viewMode === "table"
-                                                ? "bg-white shadow text-rose-500"
-                                                : "text-gray-400 hover:text-gray-600"}`}
+                                        className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                                            viewMode === "table"
+                                                ? "bg-gradient-to-r from-[#D1225B] to-[#F25C27] text-white shadow-sm"
+                                                : "text-slate-500 hover:text-slate-800"
+                                        }`}
                                     >
                                         Table
                                     </button>
@@ -470,14 +507,16 @@ const CreateBilling = () => {
 
                                 {/* Select Mode */}
                                 <button
+                                    type="button"
                                     onClick={() => {
                                         setSelectMode(!selectMode);
                                         if (selectMode) setSelectedItems([]);
                                     }}
-                                    className={`px-3 py-1.5 rounded-lg text-[8px] font-black uppercase tracking-widest transition-all
-      ${selectMode
-                                            ? "bg-rose-600 text-white shadow-md"
-                                            : "bg-white border border-gray-200 text-gray-500 hover:bg-gray-50"}`}
+                                    className={`px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                                        selectMode
+                                            ? "bg-slate-900 text-white shadow-md"
+                                            : "glass-tile text-slate-600 hover:bg-white"
+                                    }`}
                                 >
                                     {selectMode ? "Cancel Selection" : "Select Multiple"}
                                 </button>
@@ -485,37 +524,67 @@ const CreateBilling = () => {
                                 {/* Add Selected */}
                                 {selectMode && selectedItems.length > 0 && (
                                     <button
+                                        type="button"
                                         onClick={addSelectedToBill}
-                                        className="px-3 py-1.5 bg-rose-500 hover:bg-rose-600 text-white rounded-lg text-[8px] font-black uppercase tracking-widest shadow-md"
+                                        className="px-3.5 py-2 bg-gradient-to-r from-[#D1225B] to-[#F25C27] text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-md cursor-pointer"
                                     >
                                         Add {selectedItems.length}
                                     </button>
                                 )}
-
                             </div>
-
                         </div>
 
-                        <div className="flex gap-2 relative">
+                        {/* Category Filter Pills */}
+                        <div className="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
+                            <button
+                                type="button"
+                                onClick={() => setSelectedCategory("All")}
+                                className={`px-3.5 py-1.5 rounded-full text-[11px] font-black whitespace-nowrap transition-all cursor-pointer ${
+                                    selectedCategory === "All"
+                                        ? "bg-gradient-to-r from-[#D1225B] to-[#F25C27] text-white shadow-sm"
+                                        : "glass-tile text-slate-600 hover:bg-white"
+                                }`}
+                            >
+                                All
+                            </button>
+                            {categories.map((cat) => (
+                                <button
+                                    key={cat.id || cat.name}
+                                    type="button"
+                                    onClick={() => setSelectedCategory(cat.name)}
+                                    className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
+                                        selectedCategory === cat.name
+                                            ? "bg-gradient-to-r from-[#D1225B] to-[#F25C27] text-white shadow-sm"
+                                            : "glass-tile text-slate-600 hover:bg-white"
+                                    }`}
+                                >
+                                    {cat.name}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Search + Voice */}
+                        <div className="flex flex-col sm:flex-row gap-2.5 relative">
                             <div className="relative flex-1">
-                                <FiSearch size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <FiSearch size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                                 <input
                                     type="text"
-                                    placeholder="Search product name or code..."
+                                    placeholder="Search product name, Tamil name, or code..."
                                     value={productSearchTerm}
                                     onChange={(e) => setProductSearchTerm(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-xl focus:bg-white border-2 border-transparent focus:border-rose-100 transition-all text-sm outline-none font-bold"
+                                    className="w-full pl-10 pr-4 py-3 bg-white/75 rounded-2xl focus:bg-white border border-white focus:border-rose-300 transition-all text-sm outline-none font-bold text-slate-800 placeholder:text-slate-400"
                                 />
 
                                 {/* Live Search Dropdown */}
                                 {liveSearchResults.length > 0 && (
-                                    <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-100 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-                                        <div className="p-2 border-b border-gray-50 bg-gray-50/50">
-                                            <p className="text-[8px] font-black uppercase text-gray-400 tracking-widest px-3">Quick Select</p>
+                                    <div className="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-xl border border-white rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                                        <div className="p-2.5 border-b border-slate-100 bg-slate-50/70">
+                                            <p className="text-[9px] font-black uppercase text-slate-400 tracking-widest px-2">Quick Select</p>
                                         </div>
                                         <div className="max-h-60 overflow-y-auto">
                                             {liveSearchResults.map(p => (
                                                 <button
+                                                    type="button"
                                                     key={p.id}
                                                     onClick={() => {
                                                         if (selectMode) {
@@ -525,20 +594,20 @@ const CreateBilling = () => {
                                                             setProductSearchTerm("");
                                                         }
                                                     }}
-                                                    className={`w-full px-5 py-3 flex items-center justify-between hover:bg-indigo-50 transition-colors border-b border-gray-50 last:border-0 group text-left ${selectMode && selectedItems.find(si => si.id === p.id) ? 'bg-indigo-50' : ''}`}
+                                                    className={`w-full px-4 py-3 flex items-center justify-between hover:bg-rose-50/60 transition-colors border-b border-slate-100/70 last:border-0 group text-left cursor-pointer ${selectMode && selectedItems.find(si => si.id === p.id) ? 'bg-rose-50/70' : ''}`}
                                                 >
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center p-1 overflow-hidden border border-gray-100">
-                                                            <img src={getProductImage(p)} alt="" className="w-full h-full object-contain" />
+                                                    <div className="flex items-center gap-3 min-w-0">
+                                                        <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center p-1 overflow-hidden border border-slate-100 shrink-0">
+                                                            <img src={getProductImage(p)} alt={p.name} className="w-full h-full object-contain" />
                                                         </div>
-                                                        <div>
-                                                            <p className="text-sm font-bold text-slate-800 group-hover:text-indigo-600 transition-colors uppercase">{p.name}</p>
-                                                            <p className="text-[10px] font-black text-gray-400"># {p.product_code}</p>
+                                                        <div className="min-w-0">
+                                                            <p className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#D1225B] transition-colors truncate uppercase">{p.name}</p>
+                                                            <p className="text-[10px] font-black text-slate-400"># {p.product_code}</p>
                                                         </div>
                                                     </div>
-                                                    <div className="text-right">
-                                                        <p className="text-sm font-black text-slate-800">₹{parseFloat(p.offer_price || p.price || 0)}</p>
-                                                        <p className="text-[8px] font-bold text-rose-400 uppercase tracking-widest">{p.total_stock} Units</p>
+                                                    <div className="text-right shrink-0 ml-3">
+                                                        <p className="text-sm font-black text-slate-900 tabular-nums">₹{parseFloat(p.offer_price || p.price || 0)}</p>
+                                                        <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-wider">{p.total_stock} Units</p>
                                                     </div>
                                                 </button>
                                             ))}
@@ -546,18 +615,19 @@ const CreateBilling = () => {
                                     </div>
                                 )}
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 shrink-0">
                                 <select
                                     value={voiceLang}
                                     onChange={(e) => setVoiceLang(e.target.value)}
-                                    className="bg-white border border-gray-200 rounded-xl text-[10px] font-bold px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                                    className="glass-tile rounded-2xl text-xs font-bold text-slate-700 px-3 py-3 focus:outline-none cursor-pointer"
                                 >
                                     <option value="ta-IN">தமிழ்</option>
                                     <option value="en-US">English</option>
                                 </select>
                                 <button
+                                    type="button"
                                     onClick={startVoiceSearch}
-                                    className={`p-3 rounded-xl ${isListening ? 'bg-red-500 text-white animate-pulse' : 'bg-indigo-50 text-indigo-500'}`}
+                                    className={`p-3 rounded-2xl transition-all cursor-pointer ${isListening ? 'bg-rose-600 text-white animate-pulse shadow-lg shadow-rose-500/30' : 'glass-tile text-[#D1225B] hover:bg-white'}`}
                                     title={`Voice search (${voiceLang === 'ta-IN' ? 'Tamil' : 'English'})`}
                                 >
                                     <FiMic size={18} />
@@ -566,60 +636,79 @@ const CreateBilling = () => {
                         </div>
 
                         {viewMode === "grid" ? (
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                {filteredProducts.slice(0, 12).map(p => (
-                                    <button
-                                        key={p.id}
-                                        onClick={() => selectMode ? toggleSelectItem(p) : handleProductClick(p)}
-                                        className={`p-3 rounded-2xl text-left transition-all border group relative ${selectMode && selectedItems.find(si => si.id === p.id) ? 'bg-rose-50 border-rose-200' : 'bg-gray-50 border-transparent hover:bg-white hover:shadow-xl hover:border-rose-100'}`}
-                                    >
-                                        {selectMode && (
-                                            <div className={`absolute top-2 right-2 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${selectedItems.find(si => si.id === p.id) ? 'bg-rose-600 border-rose-600' : 'bg-white border-gray-200'}`}>
-                                                {selectedItems.find(si => si.id === p.id) && <FiCheckCircle className="text-white" size={12} />}
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-1">
+                                {filteredProducts.slice(0, 12).map(p => {
+                                    const isSelected = selectMode && selectedItems.find(si => si.id === p.id);
+                                    return (
+                                        <button
+                                            type="button"
+                                            key={p.id}
+                                            onClick={() => selectMode ? toggleSelectItem(p) : handleProductClick(p)}
+                                            className={`p-3 rounded-2xl text-left transition-all border group relative cursor-pointer ${
+                                                isSelected
+                                                    ? 'bg-rose-50/90 border-rose-300 shadow-md'
+                                                    : 'glass-tile hover:bg-white/95 hover:-translate-y-0.5 hover:shadow-md'
+                                            }`}
+                                        >
+                                            {selectMode && (
+                                                <div className={`absolute top-2.5 right-2.5 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${isSelected ? 'bg-[#D1225B] border-[#D1225B]' : 'bg-white border-slate-300'}`}>
+                                                    {isSelected && <FiCheckCircle className="text-white" size={12} />}
+                                                </div>
+                                            )}
+                                            <div className="aspect-square bg-white/85 rounded-xl mb-2.5 overflow-hidden flex items-center justify-center p-2 border border-white">
+                                                <img
+                                                    src={getProductImage(p)}
+                                                    alt={p.name}
+                                                    className="w-full h-full object-contain group-hover:scale-105 transition-transform"
+                                                />
                                             </div>
-                                        )}
-                                        <div className="aspect-square bg-white rounded-xl mb-2 overflow-hidden flex items-center justify-center p-2">
-                                            <img
-                                                src={getProductImage(p)}
-                                                alt={p.name}
-                                                className="w-full h-full object-contain"
-                                            />
-                                        </div>
-                                        <p className="text-[10px] font-black line-clamp-1 uppercase whitespace-normal">{p.name}</p>
-                                        <p className="text-[10px] font-bold text-rose-500 mt-1 italic">₹{parseFloat(p.offer_price || p.price || 0)}</p>
-                                    </button>
-                                ))}
+                                            <p className="text-[11px] font-black text-slate-800 line-clamp-1 uppercase">{p.name}</p>
+                                            <div className="flex items-center justify-between mt-1">
+                                                <p className="text-xs font-black text-[#D1225B] tabular-nums">₹{parseFloat(p.offer_price || p.price || 0)}</p>
+                                                <span className="text-[9px] font-bold text-slate-400">{p.total_stock ?? 0} qty</span>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
                             </div>
                         ) : (
-                            <div className="overflow-hidden border rounded-xl">
+                            <div className="overflow-hidden glass-tile rounded-2xl">
                                 <table className="w-full text-left text-xs">
-                                    <thead className="bg-gray-50"><tr><th className="px-4 py-2 font-black uppercase text-gray-400">Name</th><th className="px-4 py-2 font-black uppercase text-gray-400">Price</th><th className="px-4 py-2 font-black uppercase text-gray-400">Stock</th><th className="px-4 py-2"></th></tr></thead>
-                                    <tbody className="divide-y text-slate-700">
+                                    <thead className="bg-white/60 border-b border-white/80">
+                                        <tr>
+                                            <th className="px-4 py-3 font-black uppercase text-slate-500">Name</th>
+                                            <th className="px-4 py-3 font-black uppercase text-slate-500">Price</th>
+                                            <th className="px-4 py-3 font-black uppercase text-slate-500">Stock</th>
+                                            <th className="px-4 py-3"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-white/70 text-slate-700">
                                         {filteredProducts.slice(0, 15).map(p => (
                                             <tr
                                                 key={p.id}
                                                 onClick={() => selectMode && toggleSelectItem(p)}
-                                                className={`hover:bg-indigo-50 group transition-colors cursor-pointer ${selectMode && selectedItems.find(si => si.id === p.id) ? 'bg-indigo-50/50' : ''}`}
+                                                className={`hover:bg-white/65 group transition-colors cursor-pointer ${selectMode && selectedItems.find(si => si.id === p.id) ? 'bg-rose-50/70' : ''}`}
                                             >
-                                                <td className="px-4 py-2 font-bold flex items-center gap-3 uppercase">
+                                                <td className="px-4 py-3 font-bold flex items-center gap-3 uppercase">
                                                     {selectMode && (
-                                                        <div className={`w-4 h-4 rounded border transition-all ${selectedItems.find(si => si.id === p.id) ? 'bg-indigo-600 border-indigo-600 flex items-center justify-center' : 'bg-white border-gray-300'}`}>
+                                                        <div className={`w-4 h-4 rounded border transition-all ${selectedItems.find(si => si.id === p.id) ? 'bg-[#D1225B] border-[#D1225B] flex items-center justify-center' : 'bg-white border-slate-300'}`}>
                                                             {selectedItems.find(si => si.id === p.id) && <FiCheckCircle className="text-white" size={10} />}
                                                         </div>
                                                     )}
                                                     {p.name}
                                                 </td>
-                                                <td className="px-4 py-2 font-black">₹{parseFloat(p.offer_price || p.price || 0)}</td>
-                                                <td className="px-4 py-2 text-indigo-400">{p.total_stock} Units</td>
-                                                <td className="px-4 py-2 text-right">
+                                                <td className="px-4 py-3 font-black tabular-nums">₹{parseFloat(p.offer_price || p.price || 0)}</td>
+                                                <td className="px-4 py-3 text-slate-500 font-bold">{p.total_stock} Units</td>
+                                                <td className="px-4 py-3 text-right">
                                                     <button
+                                                        type="button"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             handleProductClick(p);
                                                         }}
-                                                        className="p-1.5 bg-indigo-50 rounded text-indigo-500 group-hover:bg-indigo-600 group-hover:text-white transition-all shadow-sm"
+                                                        className="p-2 glass-tile rounded-xl text-[#D1225B] group-hover:bg-gradient-to-r group-hover:from-[#D1225B] group-hover:to-[#F25C27] group-hover:text-white transition-all cursor-pointer"
                                                     >
-                                                        <FiPlus size={12} />
+                                                        <FiPlus size={13} />
                                                     </button>
                                                 </td>
                                             </tr>
@@ -630,23 +719,92 @@ const CreateBilling = () => {
                         )}
                     </div>
 
-                    <div className="bg-slate-900 p-6 rounded-[2rem] text-white space-y-4">
-                        <h3 className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2 opacity-50"><FiLayers /> Bill Items</h3>
-                        <div className="overflow-x-auto min-h-[250px]">
+                    {/* Bill Items Glass Table */}
+                    <div className="glass-panel p-5 sm:p-6 rounded-3xl space-y-4">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-600 flex items-center gap-2">
+                                <span className="w-7 h-7 rounded-xl glass-tile flex items-center justify-center text-[#D1225B]"><FiLayers size={14} /></span>
+                                Bill Items
+                            </h3>
+                            <span className="px-3 py-1 rounded-full glass-tile text-[10px] font-black text-slate-600">
+                                {formData.items.length} Line Items
+                            </span>
+                        </div>
+                        <div className="overflow-x-auto min-h-[240px] glass-tile rounded-2xl">
                             <table className="w-full text-left text-xs">
-                                <thead className="text-gray-500 border-b border-white/10 uppercase font-black tracking-widest"><tr><th className="px-4 py-3">Product</th><th className="px-4 py-3">Price</th><th className="px-4 py-3 w-16">Qty</th><th className="px-4 py-3 text-right">Total</th><th className="px-4 py-3"></th></tr></thead>
-                                <tbody className="divide-y divide-white/5">
-                                    <tr className="bg-white/5 border-none">
-                                        <td colSpan={3} className="px-4 py-2"><input type="text" placeholder="Easy Add: Type Name or Code... (Enter)" onKeyDown={(e) => { if (e.key === 'Enter') { const v = e.target.value.trim(); const search = v.toLowerCase(); const tamilSearch = transliterateToTamil(search); const p = products.find(prod => { const name = (prod.name || '').toLowerCase(); const code = (prod.product_code || '').toLowerCase(); return name.includes(search) || name.includes(tamilSearch) || code === search; }); if (p) { handleProductClick(p); e.target.value = ""; } else { toast.error("Product not found"); } } }} className="w-full bg-transparent border-none outline-none text-indigo-300 placeholder:text-gray-600 font-bold" /></td>
-                                        <td></td><td></td>
+                                <thead className="bg-white/60 text-slate-500 border-b border-white/80 uppercase font-black tracking-widest">
+                                    <tr>
+                                        <th className="px-4 py-3.5">Product</th>
+                                        <th className="px-4 py-3.5">Price</th>
+                                        <th className="px-4 py-3.5 w-20">Qty</th>
+                                        <th className="px-4 py-3.5 text-right">Total</th>
+                                        <th className="px-4 py-3.5 text-center"></th>
                                     </tr>
-                                    {formData.items.length === 0 ? (<tr><td colSpan={5} className="py-20 text-center opacity-30 font-black uppercase tracking-widest">No Items Added</td></tr>) : formData.items.map((item, i) => (
-                                        <tr key={item.id} className="hover:bg-white/5 group">
-                                            <td className="px-4 py-3"><p className="font-bold leading-none">{item.name}</p>{item.variant_info && <p className="text-[8px] text-indigo-400 uppercase mt-1">Variant: {item.variant_info.weight}{item.variant_info.unit}</p>}</td>
-                                            <td className="px-4 py-3 opacity-60">₹{item.price}</td>
-                                            <td className="px-4 py-3"><input type="number" min="1" value={item.quantity} onChange={(e) => handleQuantityChange(i, e.target.value)} className="w-12 bg-white/10 rounded px-1 text-center py-1 outline-none font-bold" /></td>
-                                            <td className="px-4 py-3 text-right font-black">₹{item.total}</td>
-                                            <td className="px-4 py-3 text-center"><button onClick={() => handleRemoveItem(i)} className="text-red-400 hover:text-red-500"><FiTrash2 size={14} /></button></td>
+                                </thead>
+                                <tbody className="divide-y divide-white/70">
+                                    <tr className="bg-white/45">
+                                        <td colSpan={5} className="px-4 py-2.5">
+                                            <input
+                                                type="text"
+                                                placeholder="Easy Add: Type Product Name or Code and press Enter..."
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                        const v = e.target.value.trim();
+                                                        const search = v.toLowerCase();
+                                                        const tamilSearch = transliterateToTamil(search);
+                                                        const p = products.find(prod => {
+                                                            const name = (prod.name || '').toLowerCase();
+                                                            const code = (prod.product_code || '').toLowerCase();
+                                                            return name.includes(search) || name.includes(tamilSearch) || code === search;
+                                                        });
+                                                        if (p) {
+                                                            handleProductClick(p);
+                                                            e.target.value = "";
+                                                        } else {
+                                                            toast.error("Product not found");
+                                                        }
+                                                    }
+                                                }}
+                                                className="w-full bg-transparent border-none outline-none text-[#D1225B] placeholder:text-slate-400 font-bold text-xs"
+                                            />
+                                        </td>
+                                    </tr>
+                                    {formData.items.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={5} className="py-16 text-center text-slate-400 font-black uppercase tracking-widest text-[10px]">
+                                                No Items Added Yet
+                                            </td>
+                                        </tr>
+                                    ) : formData.items.map((item, i) => (
+                                        <tr key={item.id} className="hover:bg-white/60 transition-colors">
+                                            <td className="px-4 py-3.5">
+                                                <p className="font-bold text-slate-900 leading-none">{item.name}</p>
+                                                {item.variant_info && (
+                                                    <p className="text-[9px] text-[#D1225B] font-bold uppercase mt-1">
+                                                        Variant: {item.variant_info.weight}{item.variant_info.unit}
+                                                    </p>
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-3.5 text-slate-600 font-bold tabular-nums">₹{item.price}</td>
+                                            <td className="px-4 py-3.5">
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    value={item.quantity}
+                                                    onChange={(e) => handleQuantityChange(i, e.target.value)}
+                                                    className="w-14 bg-white/90 border border-white rounded-xl px-2 text-center py-1.5 outline-none font-black text-slate-900 shadow-2xs"
+                                                />
+                                            </td>
+                                            <td className="px-4 py-3.5 text-right font-black text-slate-900 tabular-nums">₹{item.total}</td>
+                                            <td className="px-4 py-3.5 text-center">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleRemoveItem(i)}
+                                                    className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer"
+                                                >
+                                                    <FiTrash2 size={14} />
+                                                </button>
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -657,15 +815,49 @@ const CreateBilling = () => {
 
                 {/* Sidebar Summary */}
                 <div className="lg:col-span-4">
-                    <div className="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl sticky top-6 space-y-8">
-                        <div className="space-y-4">
-                            <div className="flex justify-between items-center text-xs font-black uppercase text-gray-400 tracking-widest"><span>Subtotal</span> <span className="text-slate-800">₹{formData.total_amount}</span></div>
-                            <div className="flex justify-between items-center text-xs font-black uppercase text-gray-400 tracking-widest"><span>Items</span> <span className="text-slate-800">{formData.items.reduce((s, i) => s + i.quantity, 0)}</span></div>
-                            <div className="flex justify-between items-center text-xs font-black uppercase text-emerald-500 tracking-widest"><span>Tax (0%)</span> <span className="text-emerald-600">₹0</span></div>
+                    <div className="glass-panel p-6 sm:p-7 rounded-3xl sticky top-24 space-y-6">
+                        <div className="flex items-center justify-between pb-4 border-b border-white/80">
+                            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-800">Bill Summary</h3>
+                            <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 text-[10px] font-black uppercase tracking-wider">
+                                {formData.status}
+                            </span>
                         </div>
-                        <div className="pt-8 border-t border-gray-50"><p className="text-[10px] font-black uppercase text-gray-300 tracking-[0.2em] mb-2 text-center text-rose-400">Grand Total</p><h2 className="text-5xl font-black text-center text-slate-800 tracking-tighter italic">₹{formData.total_amount}</h2></div>
-                        <button onClick={handleSubmit} disabled={loading || formData.items.length === 0} className="w-full bg-rose-600 hover:bg-rose-700 text-white py-5 rounded-3xl font-black text-lg shadow-xl shadow-rose-100 disabled:bg-gray-100 disabled:text-gray-300 disabled:shadow-none transition-all flex items-center justify-center gap-3">
-                            {loading ? <div className="w-6 h-6 border-4 border-white/20 border-t-white rounded-full animate-spin"></div> : <><FiCheckCircle size={22} /> <span>Finish Bill</span></>}
+
+                        <div className="space-y-3.5">
+                            <div className="flex justify-between items-center text-xs font-bold text-slate-500">
+                                <span>Subtotal</span>
+                                <span className="text-slate-900 font-black tabular-nums">₹{formData.total_amount}</span>
+                            </div>
+                            <div className="flex justify-between items-center text-xs font-bold text-slate-500">
+                                <span>Total Quantity</span>
+                                <span className="text-slate-900 font-black tabular-nums">{formData.items.reduce((s, i) => s + i.quantity, 0)}</span>
+                            </div>
+                            <div className="flex justify-between items-center text-xs font-bold text-emerald-600">
+                                <span>Tax (0%)</span>
+                                <span className="font-black">₹0</span>
+                            </div>
+                        </div>
+
+                        <div className="rounded-2xl p-5 bg-gradient-to-br from-rose-500/[0.08] via-white/80 to-orange-400/[0.08] border border-white text-center shadow-inner">
+                            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D1225B] mb-1">Grand Total</p>
+                            <h2 className="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight tabular-nums">
+                                ₹{formData.total_amount.toLocaleString("en-IN")}
+                            </h2>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={handleSubmit}
+                            disabled={loading || formData.items.length === 0}
+                            className="w-full bg-gradient-to-r from-[#D1225B] to-[#F25C27] hover:brightness-110 text-white py-4 rounded-2xl font-black text-sm uppercase tracking-wider shadow-lg shadow-rose-500/25 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 disabled:shadow-none transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+                        >
+                            {loading ? (
+                                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                            ) : (
+                                <>
+                                    <FiCheckCircle size={19} /> <span>Finish Bill</span>
+                                </>
+                            )}
                         </button>
                     </div>
                 </div>
@@ -673,14 +865,28 @@ const CreateBilling = () => {
 
             {/* MODALS */}
             {showVariantModal && selectedProduct && (
-                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-[2.5rem] w-full max-w-2xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
-                        <div className="p-6 border-b border-gray-200 flex justify-between items-center"><div><h3 className="font-black text-slate-800 text-sm">Select Variant</h3><p className="text-[10px] text-gray-400 font-bold tracking-widest uppercase">{selectedProduct.name}</p></div><button onClick={() => setShowVariantModal(false)} className="text-gray-400"><FiX size={20} /></button></div>
-                        <div className="p-4 space-y-2">
+                <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 backdrop-blur-md p-4">
+                    <div className="bg-white/90 backdrop-blur-2xl rounded-3xl border-2 border-white w-full max-w-2xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
+                        <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-white/60">
+                            <div>
+                                <h3 className="font-black text-slate-900 text-base">Select Variant</h3>
+                                <p className="text-[10px] text-[#D1225B] font-black tracking-widest uppercase mt-0.5">{selectedProduct.name}</p>
+                            </div>
+                            <button type="button" onClick={() => setShowVariantModal(false)} className="glass-tile p-2 rounded-xl text-slate-500 hover:text-rose-600 cursor-pointer"><FiX size={18} /></button>
+                        </div>
+                        <div className="p-5 space-y-2.5 max-h-[60vh] overflow-y-auto">
                             {selectedProduct.variants?.map((v, i) => (
-                                <button key={i} onClick={() => addItemToBill(selectedProduct, v)} className="w-full p-4 bg-gray-50 rounded-xl flex justify-between items-center hover:bg-indigo-50 border border-transparent hover:border-indigo-100 transition-all">
-                                    <div className="text-left"><p className="font-bold text-xs">{v.quantity} {v.unit}</p><p className="text-[8px] font-black uppercase text-gray-400">Stock: {v.stock}</p></div>
-                                    <p className="font-black text-indigo-600 text-sm">₹{v.sellingPrice || v.mrp}</p>
+                                <button
+                                    type="button"
+                                    key={i}
+                                    onClick={() => addItemToBill(selectedProduct, v)}
+                                    className="w-full p-4 glass-tile rounded-2xl flex justify-between items-center hover:bg-white hover:border-rose-200 transition-all cursor-pointer"
+                                >
+                                    <div className="text-left">
+                                        <p className="font-black text-slate-800 text-sm">{v.quantity} {v.unit}</p>
+                                        <p className="text-[10px] font-bold uppercase text-slate-400 mt-0.5">Stock: {v.stock}</p>
+                                    </div>
+                                    <p className="font-black text-[#D1225B] text-base tabular-nums">₹{v.sellingPrice || v.mrp}</p>
                                 </button>
                             ))}
                         </div>
@@ -689,11 +895,19 @@ const CreateBilling = () => {
             )}
 
             {showCameraScanner && (
-                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 backdrop-blur-md p-4">
-                    <div className="bg-white rounded-[2.5rem] w-full max-w-lg overflow-hidden relative shadow-2xl">
-                        <div className="p-6 bg-indigo-600 text-white flex justify-between items-center"><div><h3 className="font-black">Camera Scanner</h3><p className="text-[8px] uppercase tracking-[0.2em] opacity-70">Focus on product barcode</p></div><button onClick={() => setShowCameraScanner(false)} className="bg-white/20 p-2 rounded-xl"><FiX /></button></div>
-                        <div className="p-4 bg-slate-100"><div id="reader" className="w-full aspect-[4/3] rounded-2xl overflow-hidden border-4 border-white shadow-inner bg-black"></div></div>
-                        <div className="p-6 text-center text-[10px] font-black uppercase text-gray-400 tracking-widest">Ensure good lighting and hold steady</div>
+                <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+                    <div className="bg-white/95 backdrop-blur-2xl rounded-3xl border-2 border-white w-full max-w-lg overflow-hidden relative shadow-2xl">
+                        <div className="p-5 bg-gradient-to-r from-[#D1225B] to-[#F25C27] text-white flex justify-between items-center">
+                            <div>
+                                <h3 className="font-black text-base">Camera Scanner</h3>
+                                <p className="text-[10px] uppercase tracking-[0.2em] opacity-85">Focus on product barcode</p>
+                            </div>
+                            <button type="button" onClick={() => setShowCameraScanner(false)} className="bg-white/20 hover:bg-white/30 p-2 rounded-xl cursor-pointer"><FiX /></button>
+                        </div>
+                        <div className="p-4 bg-slate-100/70">
+                            <div id="reader" className="w-full aspect-[4/3] rounded-2xl overflow-hidden border-4 border-white shadow-inner bg-black"></div>
+                        </div>
+                        <div className="p-4 text-center text-[10px] font-black uppercase text-slate-400 tracking-widest">Ensure good lighting and hold steady</div>
                     </div>
                 </div>
             )}

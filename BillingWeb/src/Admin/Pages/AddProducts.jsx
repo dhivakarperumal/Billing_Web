@@ -366,10 +366,37 @@ const AddProducts = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFDFF] p-4 lg:p-8">
-      <form onSubmit={handleSubmit} className="max-w-6xl mx-auto space-y-8">
+    <div className="min-h-screen pb-10">
+      <form onSubmit={handleSubmit} className="max-w-6xl mx-auto space-y-6">
+        {/* Top Glass Header */}
+        <div className="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/75 border border-white text-[10px] font-black uppercase tracking-widest text-[#D1225B]">
+              <FiPackage className="w-3.5 h-3.5" />
+              {isEdit ? "Update Catalog Item" : "New Catalog Item"}
+            </div>
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              {isEdit ? "Edit Product" : "Add New Product"}
+            </h1>
+          </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {formData.product_code && (
+              <span className="px-3.5 py-2 rounded-2xl glass-tile text-xs font-black text-slate-700 tracking-wider">
+                #{formData.product_code}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => navigate("/products/all")}
+              className="px-4 py-2.5 rounded-2xl glass-tile text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer"
+            >
+              Back to Products
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* LEFT COLUMN: Main Info */}
           <div className="lg:col-span-2 space-y-8">
             <FormSection
@@ -403,10 +430,10 @@ const AddProducts = () => {
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">
+                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">
                     Generated Barcode Preview
                   </label>
-                  <div className="bg-white p-2 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-center min-h-[80px]">
+                  <div className="glass-tile p-3 rounded-2xl flex items-center justify-center min-h-[84px]">
                     <svg ref={barcodeRef}></svg>
                   </div>
                 </div>
@@ -490,24 +517,26 @@ const AddProducts = () => {
           </div>
 
           {/* RIGHT COLUMN: Sidebar Info */}
-          <div className="space-y-8">
+          <div className="space-y-6">
             <FormSection
               title="Media Assets"
               icon={<FiImage className="text-orange-500" />}
             >
               <div className="space-y-4">
-                <div className="relative h-40 border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center bg-gray-50 hover:bg-gray-100 transition-all cursor-pointer">
+                <div className="relative h-40 border-2 border-dashed border-rose-200/80 rounded-2xl flex flex-col items-center justify-center glass-tile hover:bg-white/85 hover:border-rose-300 transition-all cursor-pointer">
                   <input
                     type="file"
                     multiple
                     onChange={handleImageUpload}
                     className="absolute inset-0 opacity-0 cursor-pointer"
                   />
-                  <FiImage size={32} className="text-gray-300 mb-2" />
-                  <span className="text-xs font-black text-gray-400 uppercase tracking-wider">
+                  <div className="w-11 h-11 rounded-2xl bg-rose-500/10 text-[#D1225B] flex items-center justify-center mb-2">
+                    <FiImage size={22} />
+                  </div>
+                  <span className="text-xs font-black text-slate-600 uppercase tracking-wider">
                     Click to Upload Images
                   </span>
-                  <span className="text-[10px] text-gray-300 mt-1">
+                  <span className="text-[10px] text-slate-400 font-semibold mt-1">
                     Up to 5 images. Max 0.2MB each.
                   </span>
                 </div>
@@ -583,8 +612,8 @@ const AddProducts = () => {
                   </div>
                 </div>
 
-                <div className="pt-6 border-t border-gray-100">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] block mb-2">
+                <div className="pt-5 border-t border-white/75">
+                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] block mb-3">
                     Supplier Information
                   </label>
                   <FormInput
@@ -616,7 +645,7 @@ const AddProducts = () => {
             {formData.variants.map((v, i) => (
               <div
                 key={i}
-                className="group relative bg-[#F8F9FF] p-5 rounded-2xl border border-rose-50 grid md:grid-cols-7 gap-4 items-end"
+                className="group relative glass-tile p-4 sm:p-5 rounded-2xl grid grid-cols-1 sm:grid-cols-2 md:grid-cols-7 gap-4 items-end"
               >
                 <FormInput
                   label="Weight"
@@ -625,7 +654,6 @@ const AddProducts = () => {
                     handleVariantChange(i, "quantity", e.target.value)
                   }
                   placeholder="e.g. 500"
-                  className="bg-white"
                 />
                 <FormSelect
                   label="Unit"
@@ -634,7 +662,6 @@ const AddProducts = () => {
                     handleVariantChange(i, "unit", e.target.value)
                   }
                   options={["kg", "g", "mg", "L", "ml", "pcs", "box", "pack"]}
-                  className="bg-white"
                 />
                 <FormInput
                   label="MRP"
@@ -643,7 +670,6 @@ const AddProducts = () => {
                     handleVariantChange(i, "mrp", e.target.value)
                   }
                   placeholder="0"
-                  className="bg-white"
                 />
                 <FormInput
                   label="Offer (%)"
@@ -652,14 +678,12 @@ const AddProducts = () => {
                     handleVariantChange(i, "discount", e.target.value)
                   }
                   placeholder="0"
-                  className="bg-white"
                 />
                 <FormInput
                   label="Offer Price"
                   value={v.sellingPrice}
                   readOnly
                   placeholder="0"
-                  className="bg-white"
                 />
                 <FormInput
                   label="Stock"
@@ -668,14 +692,13 @@ const AddProducts = () => {
                     handleVariantChange(i, "stock", e.target.value)
                   }
                   placeholder="0"
-                  className="bg-white"
                 />
                 <div className="flex items-center gap-2">
                   {formData.variants.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeVariant(i)}
-                      className="p-3 text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                      className="p-3 text-rose-500 hover:bg-rose-500/10 rounded-xl transition-all cursor-pointer"
                     >
                       <FiTrash2 size={18} />
                     </button>
@@ -686,7 +709,7 @@ const AddProducts = () => {
             <button
               type="button"
               onClick={addVariant}
-              className="w-full py-4 border-2 border-dashed border-rose-100 rounded-2xl text-rose-500 font-bold hover:bg-rose-50 hover:border-rose-200 transition-all flex items-center justify-center gap-2"
+              className="w-full py-4 border-2 border-dashed border-rose-200/80 rounded-2xl bg-rose-500/[0.04] text-[#D1225B] font-bold hover:bg-rose-500/10 hover:border-rose-300 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <FiPlus /> Add more variants (Size, Weight, Pack)
             </button>
@@ -697,7 +720,7 @@ const AddProducts = () => {
                 value={formData.total_stock}
                 readOnly
                 placeholder="0"
-                className="bg-gray-50 font-bold text-rose-600"
+                className="font-bold text-[#D1225B]"
               />
               <FormSelect
                 label="Status"
@@ -710,30 +733,43 @@ const AddProducts = () => {
           </div>
         </FormSection>
         {/* FORM ACTION BUTTONS */}
-        <div className="sticky bottom-0 bg-[#FDFDFF] pt-6">
-          <div className="max-w-6xl mx-auto flex justify-end gap-4 border-t border-gray-200 pt-4">
-            <button
-              type="button"
-              onClick={() => navigate("/products/all")}
-              className="px-6 py-3 rounded-xl border border-gray-200 text-gray-500 font-bold hover:bg-gray-50 transition-all"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-8 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold shadow-lg shadow-rose-100 transition-all flex items-center gap-2 disabled:opacity-50"
-            >
-              {loading ? (
-                "Saving..."
-              ) : (
-                <>
-                  <FiCheckCircle />
-                  {isEdit ? "Update Product" : "Publish Product"}
-                </>
+        <div className="sticky bottom-3 z-20 glass-panel rounded-2xl p-4 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-xs font-bold text-slate-600">
+              <span className="px-3 py-1.5 rounded-xl bg-white/80 border border-white text-slate-800 tabular-nums">
+                Total Stock: {formData.total_stock || 0}
+              </span>
+              {formData.pricing.sellingPrice && (
+                <span className="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 tabular-nums">
+                  Offer: ₹{formData.pricing.sellingPrice}
+                </span>
               )}
-            </button>
+            </div>
+
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => navigate("/products/all")}
+                className="px-5 py-2.5 rounded-2xl glass-tile text-slate-600 text-xs font-black uppercase tracking-wider hover:bg-white transition-all cursor-pointer"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="px-7 py-2.5 bg-gradient-to-r from-[#D1225B] to-[#F25C27] hover:brightness-110 text-white rounded-2xl text-xs font-black uppercase tracking-wider shadow-lg shadow-rose-500/25 transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              >
+                {loading ? (
+                  "Saving..."
+                ) : (
+                  <>
+                    <FiCheckCircle />
+                    {isEdit ? "Update Product" : "Publish Product"}
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </form>
@@ -744,9 +780,9 @@ const AddProducts = () => {
 /* COMPONENT PARTS */
 
 const FormSection = ({ title, icon, children }) => (
-  <div className="bg-white rounded-[2rem] p-8 border border-gray-100 shadow-sm transition-all hover:shadow-md">
-    <div className="flex items-center gap-3 mb-8">
-      <div className="p-2.5 bg-gray-50 rounded-xl group-hover:scale-110 transition-transform">
+  <div className="glass-panel rounded-3xl p-6 sm:p-7 transition-all hover:shadow-xl">
+    <div className="flex items-center gap-3 pb-4 mb-6 border-b border-white/75">
+      <div className="w-9 h-9 glass-tile rounded-xl flex items-center justify-center shrink-0">
         {icon}
       </div>
       <h3 className="text-xs font-black text-slate-800 uppercase tracking-[0.2em]">
@@ -758,48 +794,48 @@ const FormSection = ({ title, icon, children }) => (
 );
 
 const FormInput = ({ label, icon, ...props }) => (
-  <div className="flex flex-col gap-2.5">
+  <div className="flex flex-col gap-2">
     {label && (
-      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">
+      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">
         {label}
       </label>
     )}
     <div className="relative">
       {icon && (
-        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">
+        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">
           {icon}
         </span>
       )}
       <input
         {...props}
-        className={`w-full ${icon ? "pl-8" : "px-5"} py-4 bg-[#F8F9FF] border-2 border-transparent rounded-[1.25rem] focus:border-rose-100 focus:bg-white focus:outline-none text-sm font-semibold text-slate-700 transition-all placeholder:text-gray-300 ${props.className || ""}`}
+        className={`w-full ${icon ? "pl-8 pr-4" : "px-4"} py-3.5 bg-white/70 backdrop-blur-md border border-white/90 rounded-2xl focus:border-rose-300 focus:bg-white focus:ring-2 focus:ring-rose-500/15 focus:outline-none text-sm font-semibold text-slate-800 transition-all placeholder:text-slate-400 shadow-xs ${props.className || ""}`}
       />
     </div>
   </div>
 );
 
 const FormTextArea = ({ label, ...props }) => (
-  <div className="flex flex-col gap-2.5">
-    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">
+  <div className="flex flex-col gap-2">
+    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">
       {label}
     </label>
     <textarea
       {...props}
       rows="4"
-      className="w-full px-5 py-4 bg-[#F8F9FF] border-2 border-transparent rounded-[1.25rem] focus:border-rose-100 focus:bg-white focus:outline-none text-sm font-semibold text-slate-700 transition-all placeholder:text-gray-300"
+      className="w-full px-4 py-3.5 bg-white/70 backdrop-blur-md border border-white/90 rounded-2xl focus:border-rose-300 focus:bg-white focus:ring-2 focus:ring-rose-500/15 focus:outline-none text-sm font-semibold text-slate-800 transition-all placeholder:text-slate-400 shadow-xs"
     />
   </div>
 );
 
 const FormSelect = ({ label, options, ...props }) => (
-  <div className="flex flex-col gap-2.5">
-    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">
+  <div className="flex flex-col gap-2">
+    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">
       {label}
     </label>
     <div className="relative">
       <select
         {...props}
-        className={`w-full px-5 pr-12 py-4 bg-[#F8F9FF] border-2 border-transparent rounded-[1.25rem] focus:border-rose-100 focus:bg-white focus:outline-none text-sm font-semibold text-slate-700 transition-all appearance-none cursor-pointer ${props.className || ""}`}
+        className={`w-full px-4 pr-10 py-3.5 bg-white/70 backdrop-blur-md border border-white/90 rounded-2xl focus:border-rose-300 focus:bg-white focus:ring-2 focus:ring-rose-500/15 focus:outline-none text-sm font-semibold text-slate-800 transition-all appearance-none cursor-pointer shadow-xs ${props.className || ""}`}
       >
         <option value="">Choose Options</option>
         {options.map((opt, i) => (
@@ -809,7 +845,7 @@ const FormSelect = ({ label, options, ...props }) => (
         ))}
       </select>
 
-      <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xs">
+      <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
         ▼
       </span>
     </div>

@@ -77,32 +77,48 @@ export default function CategoryList() {
     setCurrentPage(1);
   }, [search]);
 
-  return (
-    <div className="space-y-10 pb-24">
-      {/* Header Area */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div></div>
+  const totalSubcategories = Array.isArray(categories)
+    ? categories.reduce((sum, c) => sum + (c.subcategories?.length || 0), 0)
+    : 0;
 
-        <div className="flex items-center gap-3">
-          <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200 shadow-inner">
+  return (
+    <div className="space-y-6 pb-20">
+      {/* Header Area */}
+      <div className="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D1225B]">
+            Catalog Structure
+          </p>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+            Product Categories
+          </h1>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex glass-tile p-1 rounded-2xl">
             <button
+              type="button"
               onClick={() => setView("table")}
-              className={`p-2 rounded-lg ${view === "table" ? "bg-white text-primary shadow-sm" : "text-gray-400"}`}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${view === "table" ? "bg-gradient-to-r from-[#D1225B] to-[#F25C27] text-white shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
             >
-              <TableIcon size={18} />
+              <TableIcon size={15} />
+              <span className="hidden sm:inline">Table</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setView("card")}
-              className={`p-2 rounded-lg ${view === "card" ? "bg-white text-primary shadow-sm" : "text-gray-400"}`}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${view === "card" ? "bg-gradient-to-r from-[#D1225B] to-[#F25C27] text-white shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
             >
-              <LayoutGrid size={18} />
+              <LayoutGrid size={15} />
+              <span className="hidden sm:inline">Cards</span>
             </button>
           </div>
 
           <button
+            type="button"
             onClick={() => navigate("/products/addcategory")}
-            className="flex items-center gap-2 bg-slate-900 hover:bg-black text-white px-6 py-4 rounded-xl font-black text-xs uppercase tracking-widest shadow-xl transition-transform hover:scale-105"
+            className="flex items-center gap-2 bg-gradient-to-r from-[#D1225B] to-[#F25C27] hover:brightness-110 text-white px-5 py-2.5 rounded-2xl font-black text-xs uppercase tracking-wider shadow-lg shadow-rose-500/25 transition-all active:scale-95 cursor-pointer"
           >
             <Plus size={16} /> New Category
           </button>
@@ -110,91 +126,107 @@ export default function CategoryList() {
       </div>
 
       {/* Control Matrix */}
-      <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-4 md:p-6 flex flex-col md:flex-row gap-4 items-center">
-        <div className="relative flex-1 w-full md:max-w-md">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+      <div className="glass-panel rounded-3xl p-4 md:p-5 flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div className="relative flex-1 w-full md:max-w-md group">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#D1225B] transition-colors" size={17} />
           <input
             type="text"
             placeholder="Search categories by name or ID..."
-            className="w-full pl-12 pr-4 py-3 bg-slate-50 border-2 border-transparent focus:border-blue-100 focus:bg-white transition-all rounded-2xl outline-none text-sm font-semibold text-slate-700 placeholder:text-gray-400"
+            className="w-full pl-11 pr-4 py-3 bg-white/75 border border-white focus:border-rose-300 focus:bg-white transition-all rounded-2xl outline-none text-xs font-bold text-slate-800 placeholder:text-slate-400"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
-        <div className="text-xs font-black text-slate-400 uppercase tracking-widest bg-slate-50 px-4 py-3 rounded-xl border border-slate-100">
-          Total: <span className="text-slate-700">{filtered.length}</span>
+        <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+          <div className="text-[11px] font-black text-slate-500 uppercase tracking-widest glass-tile px-4 py-2.5 rounded-2xl">
+            Categories: <span className="text-slate-900 tabular-nums">{filtered.length}</span>
+          </div>
+          <div className="text-[11px] font-black text-slate-500 uppercase tracking-widest glass-tile px-4 py-2.5 rounded-2xl">
+            Subcategories: <span className="text-[#D1225B] tabular-nums">{totalSubcategories}</span>
+          </div>
         </div>
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-40 gap-6">
-          <div className="w-16 h-16 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
-          <p className="text-slate-400 text-xs uppercase font-black tracking-[0.3em]">
-            Synchronizing Stream Grid...
+        <div className="glass-panel rounded-3xl flex flex-col items-center justify-center py-36 gap-5">
+          <div className="w-12 h-12 border-4 border-rose-200 border-t-[#D1225B] rounded-full animate-spin" />
+          <p className="text-slate-400 text-[10px] uppercase font-black tracking-[0.25em]">
+            Synchronizing Categories...
           </p>
         </div>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-8">
           {view === "card" ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
               {currentData.map((cat) => (
                 <div
                   key={cat.id}
-                  className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden group hover:-translate-y-2 hover:shadow-xl transition-all duration-300 relative flex flex-col h-full"
+                  className="glass-panel rounded-3xl overflow-hidden group hover:-translate-y-1.5 hover:shadow-[0_20px_40px_-14px_rgba(15,23,42,0.16)] transition-all duration-300 relative flex flex-col h-full"
                 >
-                  <div className="relative aspect-video bg-slate-50 overflow-hidden flex-shrink-0">
+                  <div className="relative aspect-video m-2.5 rounded-2xl bg-white/80 border border-white overflow-hidden shrink-0">
                     <img
-                      src={cat.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(cat.name)}&background=random&color=fff&size=400`}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      src={cat.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(cat.name)}&background=D1225B&color=fff&size=400`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       alt={cat.name}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                    
-                    <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-[0.8rem] text-[10px] font-black tracking-widest text-slate-800 shadow-sm border border-white/20">
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/45 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                    <div className="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] font-black tracking-widest text-[#D1225B] shadow-xs border border-white">
                       {cat.catId}
+                    </div>
+
+                    <div className="absolute top-2.5 right-2.5 bg-slate-900/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] font-black tracking-wider text-white">
+                      {(cat.subcategories || []).length} Sub
                     </div>
                   </div>
 
-                  <div className="p-6 flex flex-col flex-grow">
-                    <div className="mb-4">
-                      <h4 className="text-lg font-black text-slate-800 tracking-tight group-hover:text-blue-600 transition-colors line-clamp-1">
+                  <div className="px-4 pb-4 pt-1 flex flex-col flex-grow">
+                    <div className="mb-3">
+                      <h4 className="text-base font-black text-slate-900 tracking-tight group-hover:text-[#D1225B] transition-colors line-clamp-1">
                         {cat.name}
                       </h4>
-                      <p className="text-xs font-semibold text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">
+                      <p className="text-xs font-medium text-slate-500 mt-1 line-clamp-2 leading-relaxed">
                         {cat.description || "No description provided for this category."}
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 mt-auto pb-6">
+                    <div className="flex flex-wrap gap-1.5 mt-auto pb-4">
                       {(cat.subcategories || []).slice(0, 3).map((sub, i) => (
                         <span
                           key={i}
-                          className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100/50"
+                          className="text-[10px] font-bold text-slate-700 bg-white/75 px-2.5 py-1 rounded-xl border border-white shadow-2xs"
                         >
                           {sub}
                         </span>
                       ))}
                       {(cat.subcategories || []).length > 3 && (
-                        <span className="text-[10px] font-bold text-slate-400 px-1 py-1">
+                        <span className="text-[10px] font-black text-[#D1225B] px-1.5 py-1">
                           +{(cat.subcategories || []).length - 3} more
+                        </span>
+                      )}
+                      {(cat.subcategories || []).length === 0 && (
+                        <span className="text-[10px] font-semibold text-slate-400 italic">
+                          No subcategories
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between pt-5 border-t border-slate-100 mt-auto">
+                    <div className="bg-white/65 backdrop-blur-md border border-white/90 rounded-2xl px-2.5 py-1.5 flex items-center justify-between mt-auto">
                       <button
+                        type="button"
                         onClick={() => navigate(`/products/category/edit/${cat.id}`)}
-                        className="flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-blue-600 transition-colors px-3 py-2 -ml-3 rounded-xl hover:bg-blue-50"
+                        className="flex items-center gap-1.5 text-xs font-black text-slate-700 hover:text-[#D1225B] transition-colors px-3 py-1.5 rounded-xl hover:bg-white cursor-pointer"
                       >
-                        <Pencil size={15} strokeWidth={2.5} /> Edit
+                        <Pencil size={14} strokeWidth={2.5} /> Edit
                       </button>
 
-                      <button 
+                      <button
+                        type="button"
                         onClick={() => deleteCategory(cat.id)}
-                        className="flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-rose-500 transition-colors px-3 py-2 -mr-3 rounded-xl hover:bg-rose-50"
+                        className="flex items-center gap-1.5 text-xs font-black text-slate-600 hover:text-rose-600 transition-colors px-3 py-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
                       >
-                        <Trash2 size={15} strokeWidth={2.5} /> Delete
+                        <Trash2 size={14} strokeWidth={2.5} /> Delete
                       </button>
                     </div>
                   </div>
@@ -202,116 +234,124 @@ export default function CategoryList() {
               ))}
             </div>
           ) : (
-            <div className="bg-white border border-slate-200 rounded-[2.5rem] overflow-hidden shadow-sm">
-              <table className="w-full text-left font-bold">
-                <thead>
-                  <tr className="bg-slate-50 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
-                    <th className="px-8 py-6">Category Detail</th>
-                    <th className="px-8 py-6">Identity</th>
-                    <th className="px-8 py-6">Subcategories</th>
-                    <th className="px-8 py-6 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {currentData.map((cat) => (
-                    <tr
-                      key={cat.id}
-                      className="group hover:bg-slate-50/80 transition-colors"
-                    >
-                      <td className="px-8 py-6">
-                        <div className="flex items-center gap-5">
-                          <div className="w-14 h-14 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 group-hover:scale-105 transition-transform">
-                            <img
-                              src={cat.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(cat.name)}&background=random&color=fff`}
-                              className="w-full h-full object-cover"
-                              alt=""
-                            />
-                          </div>
-                          <div>
-                            <p className="text-sm font-black text-slate-900 tracking-tight truncate max-w-[200px]">
-                              {cat.name}
-                            </p>
-                            <p className="text-[10px] font-bold text-slate-400 mt-1 line-clamp-1 max-w-[200px]">
-                              {cat.description || "No description"}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-8 py-6">
-                        <span className="text-sm font-black text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100">
-                          {cat.catId}
-                        </span>
-                      </td>
-                      <td className="px-8 py-6">
-                        <div className="flex flex-wrap gap-2 max-w-[250px]">
-                          {(cat.subcategories || [])
-                            .slice(0, 3)
-                            .map((sub, i) => (
-                              <span
-                                key={i}
-                                className="text-[10px] font-bold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200"
-                              >
-                                {sub}
-                              </span>
-                            ))}
-                          {(cat.subcategories || []).length > 3 && (
-                            <span className="text-[10px] font-bold text-slate-400">
-                              +{(cat.subcategories || []).length - 3}
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-8 py-6">
-                        <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                          <button
-                            onClick={() =>
-                              navigate(
-                                `/products/category/edit/${cat.id}`,
-                              )
-                            }
-                            className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-blue-500 hover:border-blue-500 hover:text-white transition-all shadow-sm"
-                          >
-                            <Pencil size={16} />
-                          </button>
-                          <button
-                            onClick={() => deleteCategory(cat.id)}
-                            className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-rose-500 hover:border-rose-500 hover:text-white transition-all shadow-sm"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      </td>
+            <div className="glass-panel rounded-3xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left font-bold">
+                  <thead>
+                    <tr className="bg-white/55 border-b border-white/80 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+                      <th className="px-6 py-5">Category Detail</th>
+                      <th className="px-6 py-5">Identity</th>
+                      <th className="px-6 py-5">Subcategories</th>
+                      <th className="px-6 py-5 text-right">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-white/70">
+                    {currentData.map((cat) => (
+                      <tr
+                        key={cat.id}
+                        className="group hover:bg-white/55 transition-colors"
+                      >
+                        <td className="px-6 py-5">
+                          <div className="flex items-center gap-4">
+                            <div className="w-14 h-14 rounded-2xl overflow-hidden border border-white bg-white/80 shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                              <img
+                                src={cat.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(cat.name)}&background=D1225B&color=fff`}
+                                className="w-full h-full object-cover"
+                                alt={cat.name}
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-sm font-black text-slate-900 tracking-tight truncate max-w-[220px]">
+                                {cat.name}
+                              </p>
+                              <p className="text-[11px] font-semibold text-slate-500 mt-0.5 line-clamp-1 max-w-[240px]">
+                                {cat.description || "No description"}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-5">
+                          <span className="text-xs font-black text-[#D1225B] bg-rose-500/10 px-3 py-1.5 rounded-xl border border-rose-200/60">
+                            {cat.catId}
+                          </span>
+                        </td>
+                        <td className="px-6 py-5">
+                          <div className="flex flex-wrap gap-1.5 max-w-[260px]">
+                            {(cat.subcategories || [])
+                              .slice(0, 3)
+                              .map((sub, i) => (
+                                <span
+                                  key={i}
+                                  className="text-[10px] font-bold text-slate-700 bg-white/80 px-2.5 py-1 rounded-xl border border-white"
+                                >
+                                  {sub}
+                                </span>
+                              ))}
+                            {(cat.subcategories || []).length > 3 && (
+                              <span className="text-[10px] font-black text-[#D1225B] px-1 py-1">
+                                +{(cat.subcategories || []).length - 3}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-6 py-5">
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                navigate(
+                                  `/products/category/edit/${cat.id}`,
+                                )
+                              }
+                              title="Edit Category"
+                              className="w-9 h-9 rounded-xl glass-tile flex items-center justify-center text-slate-600 hover:bg-white hover:text-[#D1225B] transition-all cursor-pointer"
+                            >
+                              <Pencil size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteCategory(cat.id)}
+                              title="Delete Category"
+                              className="w-9 h-9 rounded-xl glass-tile flex items-center justify-center text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition-all cursor-pointer"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-slate-200 pt-6 px-2">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 px-2">
               <div className="text-xs font-bold text-slate-500">
-                Showing <span className="text-slate-800">{(currentPage - 1) * pageSize + 1}</span> to <span className="text-slate-800">{Math.min(currentPage * pageSize, filtered.length)}</span> of <span className="text-slate-800">{filtered.length}</span> results
+                Showing <span className="text-slate-900">{(currentPage - 1) * pageSize + 1}</span> to <span className="text-slate-900">{Math.min(currentPage * pageSize, filtered.length)}</span> of <span className="text-slate-900">{filtered.length}</span> results
               </div>
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 disabled:opacity-30 disabled:hover:bg-transparent hover:bg-slate-50 hover:text-blue-600 transition-all font-bold"
+                  className="w-10 h-10 rounded-xl glass-tile flex items-center justify-center text-slate-600 disabled:opacity-35 hover:bg-white hover:text-[#D1225B] transition-all font-bold cursor-pointer"
                 >
                   <ChevronLeft size={18} />
                 </button>
-                
-                <div className="flex items-center gap-1">
+
+                <div className="flex items-center gap-1.5">
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                     <button
+                      type="button"
                       key={page}
                       onClick={() => setCurrentPage(page)}
-                      className={`w-10 h-10 rounded-xl border font-bold text-sm transition-all ${
+                      className={`w-10 h-10 rounded-xl border font-black text-xs transition-all cursor-pointer ${
                         currentPage === page
-                          ? "bg-slate-900 border-slate-900 text-white shadow-md rounded-2xl scale-110"
-                          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600"
+                          ? "bg-gradient-to-r from-[#D1225B] to-[#F25C27] border-white/40 text-white shadow-lg shadow-rose-500/25"
+                          : "glass-tile text-slate-600 hover:bg-white"
                       }`}
                     >
                       {page}
@@ -320,9 +360,10 @@ export default function CategoryList() {
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
-                  className="w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 disabled:opacity-30 disabled:hover:bg-transparent hover:bg-slate-50 hover:text-blue-600 transition-all font-bold"
+                  className="w-10 h-10 rounded-xl glass-tile flex items-center justify-center text-slate-600 disabled:opacity-35 hover:bg-white hover:text-[#D1225B] transition-all font-bold cursor-pointer"
                 >
                   <ChevronRight size={18} />
                 </button>
@@ -331,17 +372,18 @@ export default function CategoryList() {
           )}
 
           {filtered.length === 0 && !loading && (
-            <div className="py-40 flex flex-col items-center justify-center bg-white rounded-[3rem] border border-dashed border-slate-200 text-slate-400 shadow-sm">
-              <Layers size={64} className="mb-6 opacity-20" />
-              <h3 className="text-xl font-black uppercase tracking-widest text-slate-800">
+            <div className="glass-panel py-32 flex flex-col items-center justify-center rounded-3xl text-slate-400">
+              <Layers size={56} className="mb-5 opacity-25" />
+              <h3 className="text-lg font-black uppercase tracking-widest text-slate-800">
                 No Categories Found
               </h3>
-              <p className="text-sm font-semibold mt-2 text-slate-500">
-                You haven't setup any categories matching that search yet.
+              <p className="text-xs font-semibold mt-2 text-slate-500">
+                You haven&apos;t set up any categories matching that search yet.
               </p>
               <button
+                type="button"
                 onClick={() => navigate("/products/addcategory")}
-                className="mt-8 flex items-center gap-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all"
+                className="mt-7 flex items-center gap-2 bg-gradient-to-r from-[#D1225B] to-[#F25C27] text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-wider shadow-lg shadow-rose-500/25 hover:brightness-110 transition-all cursor-pointer"
               >
                 <Plus size={16} /> Add First Category
               </button>

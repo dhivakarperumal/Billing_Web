@@ -23,10 +23,12 @@ import {
   ChevronRight,
   Clock,
   FileText,
+  Handshake,
   IndianRupee,
   Layers,
   Package,
   Plus,
+  PlusCircle,
   ShoppingBag,
   TrendingDown,
   TrendingUp,
@@ -34,6 +36,81 @@ import {
   X,
 } from "lucide-react";
 import api from "../api";
+import { useAuth } from "../PrivateRouter/AuthContext";
+
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good Morning";
+  if (hour < 17) return "Good Afternoon";
+  return "Good Evening";
+};
+
+const QUICK_ACCESS_ITEMS = [
+  {
+    title: "Create Bill",
+    subtitle: "POS Checkout",
+    route: "/billing/create",
+    icon: PlusCircle,
+    gradient: "from-[#D1225B] to-[#F25C27]",
+    shadow: "shadow-rose-500/25",
+  },
+  {
+    title: "All Bills",
+    subtitle: "Bill History",
+    route: "/billing",
+    icon: FileText,
+    gradient: "from-blue-600 to-indigo-600",
+    shadow: "shadow-blue-500/25",
+  },
+  {
+    title: "Add Product",
+    subtitle: "New Catalog Item",
+    route: "/products/add",
+    icon: Plus,
+    gradient: "from-emerald-500 to-teal-500",
+    shadow: "shadow-emerald-500/25",
+  },
+  {
+    title: "All Products",
+    subtitle: "Browse Catalog",
+    route: "/products/all",
+    icon: Package,
+    gradient: "from-violet-500 to-purple-600",
+    shadow: "shadow-violet-500/25",
+  },
+  {
+    title: "Add Stock",
+    subtitle: "Restock Items",
+    route: "/products/stock/add",
+    icon: Layers,
+    gradient: "from-sky-500 to-cyan-500",
+    shadow: "shadow-sky-500/25",
+  },
+  {
+    title: "Customers",
+    subtitle: "Client Directory",
+    route: "/users/all",
+    icon: Users,
+    gradient: "from-pink-500 to-rose-500",
+    shadow: "shadow-pink-500/25",
+  },
+  {
+    title: "Dealer Invoice",
+    subtitle: "Supplier Billing",
+    route: "/invoices/add",
+    icon: Handshake,
+    gradient: "from-amber-500 to-orange-500",
+    shadow: "shadow-amber-500/25",
+  },
+  {
+    title: "Reports",
+    subtitle: "Sales & GST",
+    route: "/reports",
+    icon: BarChart3,
+    gradient: "from-slate-700 to-slate-900",
+    shadow: "shadow-slate-600/20",
+  },
+];
 
 const CHART_COLORS = [
   "#D1225B",
@@ -318,6 +395,7 @@ const GlassCalendar = ({
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const { profileName } = useAuth();
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -619,6 +697,8 @@ const Dashboard = () => {
       inStockCount,
       lowStockCount: lowStockItems.length,
       outOfStockCount: outOfStockItems.length,
+      todayCount,
+      todayRevenue,
       categoryData,
       last6Months,
       ordersByDate,
@@ -657,60 +737,73 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
-        {/* TOP GLASS HERO + QUICK ACTIONS */}
-        <div className="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/70 border border-white text-[10px] font-black uppercase tracking-widest text-rose-600 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Live Store Overview
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Billing & Inventory Pulse
-            </h1>
-            <p className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-slate-400" />
-              {new Date().toLocaleDateString("en-IN", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </p>
-          </div>
+        {/* TOP FROSTED GLASS WELCOME BANNER */}
+        <div className="relative overflow-hidden rounded-3xl border border-white/90 bg-gradient-to-r from-white/85 via-rose-50/75 to-orange-50/75 backdrop-blur-2xl shadow-[0_16px_40px_-12px_rgba(209,34,91,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] p-5 sm:p-6 lg:p-7">
+          {/* Decorative Ambient Blobs & Glass Rings */}
+          <div className="pointer-events-none absolute -top-20 -left-16 w-64 h-64 rounded-full bg-[#D1225B]/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 right-1/4 w-72 h-72 rounded-full bg-[#F25C27]/15 blur-3xl" />
+          <div className="pointer-events-none absolute -top-12 right-12 w-44 h-44 rounded-full border border-white/70" />
+          <div className="pointer-events-none absolute -bottom-16 -right-8 w-52 h-52 rounded-full border border-white/60" />
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => navigate("/billing/create")}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#D1225B] to-[#F25C27] text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-rose-500/25 hover:brightness-110 active:scale-95 transition cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              New Bill
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/products/all")}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl glass-tile text-slate-700 text-xs font-bold hover:bg-white/90 active:scale-95 transition cursor-pointer"
-            >
-              <Package className="w-4 h-4 text-rose-500" />
-              Inventory
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/products/stock")}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl glass-tile text-slate-700 text-xs font-bold hover:bg-white/90 active:scale-95 transition cursor-pointer"
-            >
-              <Layers className="w-4 h-4 text-sky-500" />
-              Stock
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/reports")}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl glass-tile text-slate-700 text-xs font-bold hover:bg-white/90 active:scale-95 transition cursor-pointer"
-            >
-              <BarChart3 className="w-4 h-4 text-emerald-500" />
-              Reports
-            </button>
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            {/* Left: Greeting & Store Date */}
+            <div className="space-y-2.5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/85 border border-white text-[10px] font-black uppercase tracking-widest text-[#D1225B] shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                {getGreeting()} • Live Store Overview
+              </div>
+
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+                  Welcome back, {profileName || "Admin"}!
+                </h1>
+                <p className="text-xs sm:text-sm font-medium text-slate-500 flex flex-wrap items-center gap-2 mt-1">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600">
+                    <Clock className="w-3.5 h-3.5 text-[#D1225B]" />
+                    {new Date().toLocaleDateString("en-IN", {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </span>
+                  <span className="text-slate-300 hidden sm:inline">•</span>
+                  <span>
+                    Manage billing, stock health &amp; daily insights at a glance.
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            {/* Right: Live Today Glass Pods + Primary CTA */}
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
+              <div className="glass-tile rounded-2xl px-4 py-3 min-w-[130px]">
+                <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                  Today&apos;s Revenue
+                </p>
+                <p className="text-lg font-black text-slate-900 tabular-nums mt-0.5">
+                  {formatINR(analytics.todayRevenue)}
+                </p>
+              </div>
+
+              <div className="glass-tile rounded-2xl px-4 py-3 min-w-[110px]">
+                <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                  Today&apos;s Bills
+                </p>
+                <p className="text-lg font-black text-[#D1225B] tabular-nums mt-0.5">
+                  {analytics.todayCount}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigate("/billing/create")}
+                className="flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#D1225B] to-[#F25C27] text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-rose-500/25 hover:brightness-110 active:scale-95 transition cursor-pointer shrink-0"
+              >
+                <Plus className="w-4 h-4" />
+                New Bill
+              </button>
+            </div>
           </div>
         </div>
 
@@ -788,6 +881,55 @@ const Dashboard = () => {
               </div>
             );
           })}
+        </div>
+
+        {/* QUICK ACCESS GLASS DOCK */}
+        <div className="glass-panel rounded-3xl p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-sm sm:text-base font-black text-slate-900">
+                Quick Access
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-rose-500/10 text-[#D1225B] text-[10px] font-black uppercase tracking-wider">
+                Shortcuts
+              </span>
+            </div>
+            <p className="text-xs font-medium text-slate-500">
+              One-click navigation to frequent billing &amp; inventory tools
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3">
+            {QUICK_ACCESS_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.title}
+                  type="button"
+                  onClick={() => navigate(item.route)}
+                  className="glass-tile rounded-2xl p-3.5 text-left flex flex-col justify-between gap-3 hover:bg-white/95 hover:-translate-y-1 hover:shadow-lg transition-all duration-200 cursor-pointer group"
+                >
+                  <div className="w-full flex items-center justify-between gap-2">
+                    <span
+                      className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.gradient} text-white flex items-center justify-center shadow-md ${item.shadow} group-hover:scale-105 transition-transform shrink-0`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-slate-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-xs font-black text-slate-900 truncate">
+                      {item.title}
+                    </p>
+                    <p className="text-[10px] font-semibold text-slate-400 truncate mt-0.5">
+                      {item.subtitle}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* ANALYTICS CHART + GLASS CALENDAR */}

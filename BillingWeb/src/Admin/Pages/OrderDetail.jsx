@@ -16,9 +16,10 @@ import {
     FiCreditCard,
     FiXCircle
 } from "react-icons/fi";
-import logo from "/assets/sareelogo.png";
 import api from "../../api";
 import { toast, Toaster } from "react-hot-toast";
+
+const logo = "/logo.png";
 
 const OrderDetail = () => {
     const { id } = useParams();

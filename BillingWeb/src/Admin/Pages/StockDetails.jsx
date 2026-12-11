@@ -189,103 +189,166 @@ const StockDetails = () => {
         }
     };
 
+    const healthyCount = Math.max(0, (stats.total || 0) - (stats.lowStock || 0) - (stats.outOfStock || 0));
+
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20 p-2 md:p-6 bg-slate-50 min-h-screen">
+        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20 min-h-screen">
             <Toaster position="top-right" />
-            
+
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                    <button onClick={() => navigate(-1)} className="p-3 bg-white border border-gray-200 rounded-2xl text-gray-400 hover:text-rose-600 transition-all shadow-sm"><FiArrowLeft size={20} /></button>
+                    <button
+                        type="button"
+                        onClick={() => navigate(-1)}
+                        className="p-3 glass-tile rounded-2xl text-slate-600 hover:text-[#D1225B] hover:bg-white transition-all cursor-pointer"
+                    >
+                        <FiArrowLeft size={19} />
+                    </button>
                     <div>
-                        <h1 className="text-2xl font-black text-slate-800">Inventory Status</h1>
-                        <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest mt-1">Real-time Stock Management</p>
+                        <p className="text-[10px] text-[#D1225B] font-black uppercase tracking-[0.2em]">
+                            Real-time Stock Management
+                        </p>
+                        <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+                            Inventory Status
+                        </h1>
                     </div>
                 </div>
-                <div className="flex items-center gap-3">
-                    <button onClick={handleSync} className={`p-3 bg-white border border-rose-100 rounded-2xl text-rose-500 hover:bg-rose-50 transition-all flex items-center gap-2 ${isSyncing ? 'animate-spin' : ''}`}>
+                <div className="flex items-center gap-2.5">
+                    <button
+                        type="button"
+                        onClick={handleSync}
+                        title="Sync Stock"
+                        className={`p-3 glass-tile rounded-2xl text-[#D1225B] hover:bg-white transition-all flex items-center gap-2 cursor-pointer ${isSyncing ? 'animate-spin' : ''}`}
+                    >
                         <FiRefreshCw size={18} />
                     </button>
-                    <button onClick={() => navigate('/products/stock/add')} className="flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-xl shadow-rose-100 transition-all active:scale-95">
+                    <button
+                        type="button"
+                        onClick={() => navigate('/products/stock/add')}
+                        className="flex items-center gap-2 bg-gradient-to-r from-[#D1225B] to-[#F25C27] hover:brightness-110 text-white px-5 py-3 rounded-2xl font-black text-xs uppercase tracking-wider shadow-lg shadow-rose-500/25 transition-all active:scale-95 cursor-pointer"
+                    >
                         <FiPlus size={16} /> <span>New Stock Entry</span>
                     </button>
                 </div>
             </div>
 
-            {/* Quick Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm flex items-center justify-between group hover:border-indigo-200 transition-all">
-                    <div>
-                        <p className="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">Total Value</p>
-                        <h2 className="text-2xl font-black text-slate-800 leading-none italic">₹{totalInventoryValue.toLocaleString()}</h2>
+            {/* Quick Stats Glass Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                    {
+                        label: "Total Value",
+                        value: `₹${totalInventoryValue.toLocaleString("en-IN")}`,
+                        icon: <FiActivity size={20} />,
+                        accent: "from-[#D1225B] to-[#F25C27]",
+                        tint: "from-rose-500/[0.09] via-white/70 to-orange-400/[0.08]",
+                        iconShadow: "shadow-rose-500/30",
+                        badge: `${products.length} loaded`,
+                        subText: "Page stock value",
+                    },
+                    {
+                        label: "Healthy Items",
+                        value: `${healthyCount} items`,
+                        icon: <FiPackage size={20} />,
+                        accent: "from-emerald-500 to-teal-500",
+                        tint: "from-emerald-500/[0.09] via-white/70 to-teal-400/[0.08]",
+                        iconShadow: "shadow-emerald-500/30",
+                        badge: stats.total > 0 ? `${Math.round((healthyCount / stats.total) * 100)}%` : "0%",
+                        subText: "Well stocked",
+                    },
+                    {
+                        label: "Low Stock",
+                        value: `${stats.lowStock} items`,
+                        icon: <FiAlertCircle size={20} />,
+                        accent: "from-amber-500 to-orange-500",
+                        tint: "from-amber-500/[0.09] via-white/70 to-orange-400/[0.08]",
+                        iconShadow: "shadow-amber-500/30",
+                        badge: "Below 10 units",
+                        subText: "Needs restock",
+                    },
+                    {
+                        label: "Out Of Stock",
+                        value: `${stats.outOfStock} items`,
+                        icon: <FiTrendingDown size={20} />,
+                        accent: "from-rose-600 to-red-500",
+                        tint: "from-red-500/[0.09] via-white/70 to-rose-400/[0.08]",
+                        iconShadow: "shadow-red-500/30",
+                        badge: "0 units",
+                        subText: "Urgent refill",
+                    },
+                ].map((card) => (
+                    <div
+                        key={card.label}
+                        className={`relative overflow-hidden rounded-3xl p-5 bg-gradient-to-br ${card.tint} backdrop-blur-2xl border border-white/90 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.1),inset_0_1px_0_rgba(255,255,255,0.95)] group hover:-translate-y-1 hover:shadow-xl transition-all duration-300 flex flex-col justify-between`}
+                    >
+                        <div className={`pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-gradient-to-br ${card.accent} opacity-20 group-hover:opacity-30 blur-2xl transition-opacity`} />
+
+                        <div className="relative z-10 flex items-start justify-between gap-3 mb-4">
+                            <div className="space-y-1.5 min-w-0">
+                                <div className={`w-7 h-1 rounded-full bg-gradient-to-r ${card.accent}`} />
+                                <p className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500 truncate">
+                                    {card.label}
+                                </p>
+                                <p className="text-2xl font-black text-slate-900 tracking-tight tabular-nums leading-none pt-0.5">
+                                    {card.value}
+                                </p>
+                            </div>
+                            <div className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${card.accent} text-white flex items-center justify-center shadow-lg ${card.iconShadow} ring-2 ring-white/70 group-hover:scale-105 transition-transform shrink-0`}>
+                                {card.icon}
+                            </div>
+                        </div>
+
+                        <div className="relative z-10 flex items-center justify-between gap-2 bg-white/65 backdrop-blur-md border border-white/90 rounded-2xl px-3 py-2 text-[11px]">
+                            <span className="font-extrabold px-2 py-0.5 rounded-full bg-slate-900/[0.05] text-slate-700">
+                                {card.badge}
+                            </span>
+                            <span className="text-slate-500 font-bold">
+                                {card.subText}
+                            </span>
+                        </div>
                     </div>
-                    <div className="w-12 h-12 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
-                        <FiActivity />
-                    </div>
-                </div>
-                <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm flex items-center justify-between group hover:border-emerald-200 transition-all">
-                    <div>
-                        <p className="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">Healthy Items</p>
-                        <h2 className="text-2xl font-black text-slate-800 leading-none">{stats.total - stats.lowStock - stats.outOfStock} items</h2>
-                    </div>
-                    <div className="w-12 h-12 bg-emerald-50 text-emerald-500 rounded-2xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
-                        <FiPackage />
-                    </div>
-                </div>
-                <div className="bg-white p-6 rounded-[2rem] border border-amber-100 shadow-sm flex items-center justify-between group hover:bg-amber-50/50 transition-all">
-                    <div>
-                        <p className="text-[9px] font-black text-amber-400 uppercase tracking-[0.2em] mb-2 leading-none">Low Stock</p>
-                        <h2 className="text-2xl font-black text-slate-800 leading-none">{stats.lowStock} items</h2>
-                    </div>
-                    <div className="w-12 h-12 bg-amber-50 text-amber-500 rounded-2xl flex items-center justify-center text-xl animate-pulse">
-                        <FiAlertCircle />
-                    </div>
-                </div>
-                <div className="bg-white p-6 rounded-[2rem] border border-red-100 shadow-sm flex items-center justify-between group hover:bg-red-50 transition-all">
-                    <div>
-                        <p className="text-[9px] font-black text-red-400 uppercase tracking-[0.2em] mb-2 leading-none">Out Of Stock</p>
-                        <h2 className="text-2xl font-black text-slate-800 leading-none">{stats.outOfStock} items</h2>
-                    </div>
-                    <div className="w-12 h-12 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center text-xl group-hover:shake transition-all">
-                        <FiTrendingDown />
-                    </div>
-                </div>
+                ))}
             </div>
 
             {/* Main Table */}
-            <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden text-slate-800">
-                <div className="p-8 border-b border-gray-50 flex items-center justify-between">
-                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2"><FiBox className="text-indigo-500" /> Stock Listing</h3>
-                    <div className="relative">
-                        <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+            <div className="glass-panel rounded-3xl overflow-hidden text-slate-800">
+                <div className="p-5 sm:p-6 border-b border-white/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/35">
+                    <h3 className="text-xs font-black text-slate-700 uppercase tracking-[0.2em] flex items-center gap-2">
+                        <span className="w-8 h-8 rounded-xl glass-tile flex items-center justify-center text-[#D1225B]">
+                            <FiBox />
+                        </span>
+                        Stock Listing
+                    </h3>
+                    <div className="relative w-full sm:w-72 group">
+                        <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#D1225B] transition-colors" />
                         <input
                             type="text"
                             placeholder="Filter by name or code..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="pl-12 pr-4 py-3 bg-gray-50 border-2 border-transparent focus:border-rose-100 rounded-2xl outline-none focus:bg-white transition-all text-[11px] font-black uppercase tracking-widest w-72"
+                            className="w-full pl-11 pr-4 py-3 bg-white/75 border border-white focus:border-rose-300 rounded-2xl outline-none focus:bg-white transition-all text-xs font-bold text-slate-800 placeholder:text-slate-400"
                         />
                     </div>
                 </div>
 
-                <div className="overflow-x-auto min-h-[400px]">
+                <div className="overflow-x-auto min-h-[380px]">
                     {loading ? (
-                        <div className="flex flex-col items-center justify-center py-40">
-                            <div className="w-10 h-10 border-4 border-rose-100 border-t-rose-600 rounded-full animate-spin mb-4"></div>
-                            <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest animate-pulse">Fetching inventory details...</p>
+                        <div className="flex flex-col items-center justify-center py-36">
+                            <div className="w-11 h-11 border-4 border-rose-200 border-t-[#D1225B] rounded-full animate-spin mb-4"></div>
+                            <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest animate-pulse">Fetching inventory details...</p>
                         </div>
                     ) : (
                         <table className="w-full text-left">
-                            <thead className="bg-slate-50 text-gray-400 text-[9px] font-black uppercase tracking-widest leading-none">
+                            <thead className="bg-white/55 border-b border-white/80 text-slate-500 text-[10px] font-black uppercase tracking-[0.18em] leading-none">
                                 <tr>
-                                    <th className="px-8 py-5">Product Details</th>
-                                    <th className="px-8 py-5">Category</th>
-                                    <th className="px-8 py-5">Inventory Depth</th>
-                                    <th className="px-8 py-5">Status</th>
-                                    <th className="px-8 py-5 text-right">Actions</th>
+                                    <th className="px-6 py-5">Product Details</th>
+                                    <th className="px-6 py-5">Category</th>
+                                    <th className="px-6 py-5">Inventory Depth</th>
+                                    <th className="px-6 py-5">Status</th>
+                                    <th className="px-6 py-5 text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-50">
+                            <tbody className="divide-y divide-white/70">
                                 {products.length > 0 ? (
                                     products.map((item) => {
                                         const stock = getStockLevel(item);
@@ -293,10 +356,10 @@ const StockDetails = () => {
                                         const minStock = 10;
 
                                         return (
-                                            <tr key={item.id} className="hover:bg-indigo-50/30 transition-colors group">
-                                                <td className="px-8 py-5">
+                                            <tr key={item.id} className="hover:bg-white/55 transition-colors group">
+                                                <td className="px-6 py-4">
                                                     <div className="flex items-center gap-4">
-                                                        <div className="w-14 h-14 rounded-2xl bg-gray-50 border border-gray-100 overflow-hidden shrink-0 shadow-sm p-1">
+                                                        <div className="w-14 h-14 rounded-2xl bg-white/85 border border-white overflow-hidden shrink-0 shadow-xs p-1">
                                                             <img
                                                                 src={getProductImage(item)}
                                                                 alt={item.name}
@@ -304,50 +367,55 @@ const StockDetails = () => {
                                                             />
                                                         </div>
                                                         <div>
-                                                            <p className="font-black text-slate-800 text-[13px] uppercase tracking-tight">{item.name}</p>
-                                                            <p className="text-[9px] text-gray-400 font-bold uppercase mt-1 tracking-widest flex items-center gap-2">
-                                                                <span className="bg-gray-100 px-1.5 py-0.5 rounded"># {item.product_code || item.id}</span>
-                                                                {item.brand && <span className="opacity-60">{item.brand}</span>}
+                                                            <p className="font-black text-slate-900 text-xs sm:text-[13px] uppercase tracking-tight">{item.name}</p>
+                                                            <p className="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-widest flex items-center gap-2">
+                                                                <span className="bg-white/80 border border-white px-2 py-0.5 rounded-lg text-[#D1225B]"># {item.product_code || item.id}</span>
+                                                                {item.brand && <span>{item.brand}</span>}
                                                             </p>
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td className="px-8 py-5">
-                                                    <span className="text-[10px] font-black uppercase text-gray-500 bg-gray-50 border border-gray-100 px-2 py-1 rounded-lg">{item.category}</span>
+                                                <td className="px-6 py-4">
+                                                    <span className="text-[10px] font-black uppercase text-slate-600 glass-tile px-3 py-1.5 rounded-xl">
+                                                        {item.category || "General"}
+                                                    </span>
                                                 </td>
-                                                <td className="px-8 py-5">
+                                                <td className="px-6 py-4">
                                                     <div className="w-full max-w-[140px] space-y-2">
-                                                        <div className="flex items-center justify-between text-[11px] font-black italic">
-                                                            <span className={stock <= 0 ? 'text-red-500' : stock < minStock ? 'text-amber-500' : 'text-emerald-500'}>{stock} Units</span>
+                                                        <div className="flex items-center justify-between text-xs font-black tabular-nums">
+                                                            <span className={stock <= 0 ? 'text-rose-600' : stock < minStock ? 'text-amber-600' : 'text-emerald-600'}>{stock} Units</span>
                                                         </div>
-                                                        <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden shadow-inner">
+                                                        <div className="w-full h-2 bg-white/80 border border-white rounded-full overflow-hidden">
                                                             <div
-                                                                className={`h-full transition-all duration-1000 ${stock <= 0 ? 'bg-red-500' : stock < minStock ? 'bg-amber-400' : 'bg-emerald-500'}`}
+                                                                className={`h-full transition-all duration-700 rounded-full ${stock <= 0 ? 'bg-rose-500' : stock < minStock ? 'bg-amber-400' : 'bg-emerald-500'}`}
                                                                 style={{ width: `${Math.min((stock / 100) * 100, 100)}%` }}
                                                             ></div>
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td className="px-8 py-5">
-                                                    <span className={`px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest inline-flex items-center gap-2 border ${
-                                                        status === "Out of Stock" ? 'bg-red-50 text-red-600 border-red-100' : 
-                                                        status === "Low Stock" ? 'bg-amber-50 text-amber-600 border-amber-100' : 
-                                                        'bg-emerald-50 text-emerald-600 border-emerald-100'
+                                                <td className="px-6 py-4">
+                                                    <span className={`px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest inline-flex items-center gap-2 border ${
+                                                        status === "Out of Stock" ? 'bg-rose-500/10 text-rose-600 border-rose-200/70' :
+                                                        status === "Low Stock" ? 'bg-amber-500/10 text-amber-700 border-amber-200/70' :
+                                                        'bg-emerald-500/10 text-emerald-700 border-emerald-200/70'
                                                     }`}>
                                                         <div className={`w-1.5 h-1.5 rounded-full ${
-                                                            status === "Out of Stock" ? 'bg-red-500' : 
-                                                            status === "Low Stock" ? 'bg-amber-500' : 
+                                                            status === "Out of Stock" ? 'bg-rose-500' :
+                                                            status === "Low Stock" ? 'bg-amber-500' :
                                                             'bg-emerald-500'
                                                         }`}></div>
                                                         {status}
                                                     </span>
                                                 </td>
-                                                <td className="px-8 py-5 text-right">
+                                                <td className="px-6 py-4 text-right">
                                                     <button
+                                                        type="button"
                                                         onClick={() => openUpdateModal(item)}
-                                                        className="p-3.5 bg-rose-50 text-rose-600 rounded-2xl hover:bg-rose-600 hover:text-white transition-all shadow-sm group-hover:shadow-md"
+                                                        title="Update Stock"
+                                                        className="inline-flex items-center gap-1.5 px-3.5 py-2.5 glass-tile text-[#D1225B] rounded-2xl hover:bg-gradient-to-r hover:from-[#D1225B] hover:to-[#F25C27] hover:text-white transition-all text-[10px] font-black uppercase tracking-wider cursor-pointer"
                                                     >
-                                                        <FiActivity size={16} />
+                                                        <FiActivity size={14} />
+                                                        <span className="hidden sm:inline">Update</span>
                                                     </button>
                                                 </td>
                                             </tr>
@@ -355,10 +423,10 @@ const StockDetails = () => {
                                     })
                                 ) : (
                                     <tr>
-                                        <td colSpan="5" className="px-8 py-32 text-center">
+                                        <td colSpan="5" className="px-8 py-28 text-center">
                                             <div className="flex flex-col items-center gap-4">
-                                                <div className="w-16 h-16 bg-gray-50 text-gray-200 rounded-full flex items-center justify-center text-3xl"><FiBox /></div>
-                                                <p className="text-gray-400 font-bold uppercase text-[10px] tracking-widest">No matching stock found</p>
+                                                <div className="w-16 h-16 glass-tile text-slate-300 rounded-full flex items-center justify-center text-3xl"><FiBox /></div>
+                                                <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">No matching stock found</p>
                                             </div>
                                         </td>
                                     </tr>
@@ -370,31 +438,34 @@ const StockDetails = () => {
 
                 {/* Pagination */}
                 {pagination.totalPages > 1 && (
-                    <div className="p-8 bg-slate-900 flex items-center justify-between text-white">
-                        <p className="text-[10px] font-black uppercase tracking-widest opacity-60">
+                    <div className="p-5 sm:p-6 bg-white/45 border-t border-white/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-700">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">
                             Page {currentPage} of {pagination.totalPages} <span className="mx-2">|</span> {pagination.total} Total Records
                         </p>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5">
                             <button
+                                type="button"
                                 onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                                 disabled={currentPage === 1}
-                                className="px-4 py-2 text-[10px] font-black uppercase tracking-widest hover:text-rose-400 disabled:opacity-20 transition-all font-black italic"
+                                className="px-4 py-2 rounded-xl glass-tile text-[10px] font-black uppercase tracking-widest hover:text-[#D1225B] disabled:opacity-35 transition-all cursor-pointer"
                             >
                                 Prev
                             </button>
                             {Array.from({ length: pagination.totalPages }, (_, i) => (
                                 <button
+                                    type="button"
                                     key={i + 1}
                                     onClick={() => setCurrentPage(i + 1)}
-                                    className={`w-8 h-8 rounded-lg text-[10px] font-black transition-all ${currentPage === i + 1 ? 'bg-white text-slate-900 shadow-xl scale-110' : 'text-white hover:bg-white/10'}`}
+                                    className={`w-9 h-9 rounded-xl text-[11px] font-black transition-all cursor-pointer ${currentPage === i + 1 ? 'bg-gradient-to-r from-[#D1225B] to-[#F25C27] text-white shadow-md shadow-rose-500/25' : 'glass-tile text-slate-600 hover:bg-white'}`}
                                 >
                                     {i + 1}
                                 </button>
                             )).slice(0, 5)}
                             <button
+                                type="button"
                                 onClick={() => setCurrentPage(prev => Math.min(prev + 1, pagination.totalPages))}
                                 disabled={currentPage === pagination.totalPages}
-                                className="px-4 py-2 text-[10px] font-black uppercase tracking-widest hover:text-rose-400 disabled:opacity-20 transition-all font-black italic"
+                                className="px-4 py-2 rounded-xl glass-tile text-[10px] font-black uppercase tracking-widest hover:text-[#D1225B] disabled:opacity-35 transition-all cursor-pointer"
                             >
                                 Next
                             </button>
@@ -405,48 +476,48 @@ const StockDetails = () => {
 
             {/* Quick Modal Update */}
             {isModalOpen && selectedProduct && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-300">
-                    <div className="bg-white rounded-[3rem] w-full max-w-lg shadow-2xl relative overflow-hidden animate-in zoom-in-95 duration-200 text-slate-800 border-4 border-white">
-                        <div className="p-8 border-b flex justify-between items-center bg-gray-50/50">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-md p-4 animate-in fade-in duration-300">
+                    <div className="bg-white/90 backdrop-blur-2xl rounded-3xl w-full max-w-lg shadow-2xl relative overflow-hidden animate-in zoom-in-95 duration-200 text-slate-800 border-2 border-white">
+                        <div className="p-6 sm:p-7 border-b border-slate-100 flex justify-between items-center bg-white/60">
                             <div>
-                                <h3 className="font-black text-slate-800 text-lg uppercase tracking-tight">Update Inventory</h3>
-                                <p className="text-[10px] text-gray-400 font-black tracking-widest uppercase mt-1">{selectedProduct.name}</p>
+                                <h3 className="font-black text-slate-900 text-lg uppercase tracking-tight">Update Inventory</h3>
+                                <p className="text-[10px] text-[#D1225B] font-black tracking-widest uppercase mt-1">{selectedProduct.name}</p>
                             </div>
-                            <button onClick={() => setIsModalOpen(false)} className="bg-white p-3 rounded-2xl shadow-sm text-gray-400 hover:text-red-500 transition-colors">
+                            <button type="button" onClick={() => setIsModalOpen(false)} className="glass-tile p-2.5 rounded-2xl text-slate-500 hover:text-rose-600 transition-colors cursor-pointer">
                                 <FiX size={20} />
                             </button>
                         </div>
 
-                        <div className="p-8 space-y-8 max-h-[60vh] overflow-y-auto custom-scrollbar">
+                        <div className="p-6 sm:p-7 space-y-6 max-h-[60vh] overflow-y-auto custom-scrollbar">
                             {fetchingDetail ? (
                                 <div className="py-20 flex flex-col items-center justify-center gap-3">
-                                    <div className="w-8 h-8 border-4 border-rose-100 border-t-rose-600 rounded-full animate-spin"></div>
-                                    <p className="text-[9px] font-black uppercase tracking-widest text-gray-400">Loading Configuration...</p>
+                                    <div className="w-8 h-8 border-4 border-rose-100 border-t-[#D1225B] rounded-full animate-spin"></div>
+                                    <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Loading Configuration...</p>
                                 </div>
                             ) : (
                                 <>
                                     {updatedVariants.length > 0 && updatedVariants.some(v => v.sizesStock) ? (
-                                        <div className="space-y-6">
+                                        <div className="space-y-5">
                                             {updatedVariants.map((variant, vIndex) => (
-                                                <div key={vIndex} className="bg-slate-50 p-6 rounded-[2rem] border border-gray-100">
-                                                    <div className="flex items-center gap-3 mb-6">
+                                                <div key={vIndex} className="glass-tile p-5 rounded-3xl">
+                                                    <div className="flex items-center gap-3 mb-4">
                                                         <div className="w-6 h-6 rounded-full border-2 border-white shadow-sm" style={{ backgroundColor: variant.color }}></div>
                                                         <span className="text-[10px] font-black text-slate-800 uppercase tracking-widest">{variant.colorName || 'Option Shade'}</span>
                                                     </div>
 
-                                                    <div className="grid grid-cols-2 gap-4">
+                                                    <div className="grid grid-cols-2 gap-3.5">
                                                         {variant.sizesStock && Object.entries(variant.sizesStock).map(([size, currentQty]) => (
-                                                            <div key={size} className="bg-white p-3.5 rounded-2xl border border-gray-100 focus-within:border-rose-400 transition-all shadow-sm">
+                                                            <div key={size} className="bg-white/85 p-3.5 rounded-2xl border border-white focus-within:border-rose-300 transition-all shadow-xs">
                                                                 <div className="flex justify-between items-center mb-1">
-                                                                    <label className="text-[9px] font-black text-gray-400 uppercase">{size}</label>
-                                                                    <span className="text-[8px] font-black text-rose-500">Stock: {currentQty}</span>
+                                                                    <label className="text-[9px] font-black text-slate-400 uppercase">{size}</label>
+                                                                    <span className="text-[8px] font-black text-[#D1225B]">Stock: {currentQty}</span>
                                                                 </div>
                                                                 <input
                                                                     type="number"
                                                                     min="0"
                                                                     value={variant.sizesStock?.[size] ?? 0}
                                                                     onChange={(e) => handleVariantStockChange(vIndex, size, e.target.value)}
-                                                                    className="w-full text-lg font-black text-slate-800 outline-none bg-transparent"
+                                                                    className="w-full text-lg font-black text-slate-900 outline-none bg-transparent"
                                                                     placeholder="0"
                                                                 />
                                                             </div>
@@ -456,16 +527,16 @@ const StockDetails = () => {
                                             ))}
                                         </div>
                                     ) : (
-                                        <div className="bg-slate-900 p-8 rounded-[2.5rem] text-white">
-                                            <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest block mb-4 italic opacity-50">Manual Total Stock</label>
+                                        <div className="bg-gradient-to-br from-slate-900 to-slate-800 p-7 rounded-3xl text-white shadow-lg">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-3">Manual Total Stock</label>
                                             <div className="flex items-center gap-4">
-                                                <FiBox className="text-3xl text-rose-500" />
+                                                <FiBox className="text-3xl text-[#F25C27]" />
                                                 <input
                                                     type="number"
                                                     min="0"
                                                     value={manualTotalStock}
                                                     onChange={(e) => setManualTotalStock(e.target.value)}
-                                                    className="bg-transparent text-5xl font-black text-white w-full outline-none italic transition-all focus:scale-105"
+                                                    className="bg-transparent text-4xl font-black text-white w-full outline-none tabular-nums"
                                                     autoFocus
                                                 />
                                             </div>
@@ -475,12 +546,13 @@ const StockDetails = () => {
                             )}
                         </div>
 
-                        <div className="p-8 border-t bg-gray-50/50 flex gap-4">
-                            <button onClick={() => setIsModalOpen(false)} className="flex-1 py-4 text-[11px] font-black uppercase text-gray-400 hover:text-gray-800 transition-colors">Discard</button>
-                            <button 
-                                onClick={handleSaveStock} 
+                        <div className="p-6 border-t border-slate-100 bg-white/60 flex gap-3">
+                            <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-3.5 rounded-2xl glass-tile text-[11px] font-black uppercase text-slate-500 hover:text-slate-800 transition-colors cursor-pointer">Discard</button>
+                            <button
+                                type="button"
+                                onClick={handleSaveStock}
                                 disabled={isUpdating || fetchingDetail}
-                                className="flex-2 w-2/3 bg-rose-600 hover:bg-rose-700 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-rose-100 disabled:opacity-50 transition-all flex items-center justify-center gap-3"
+                                className="flex-[2] bg-gradient-to-r from-[#D1225B] to-[#F25C27] hover:brightness-110 text-white py-3.5 rounded-2xl font-black text-xs uppercase tracking-[0.18em] shadow-lg shadow-rose-500/25 disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
                             >
                                 {isUpdating ? <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div> : <><FiSave /> Save Changes</>}
                             </button>
