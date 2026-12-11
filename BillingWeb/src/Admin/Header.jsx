@@ -39,7 +39,7 @@ const pageTitles = {
   "/admin/billing": "Billing",
   "/admin/dealers": "Dealers",
   "/admin/dealers/add": "Add Dealer",
-  "/admin/invoices/add": "Add Invoice",
+  "/invoices/add": "Add Invoice",
   "/admin/reviews": "Reviews",
   "/admin/reports": "Reports",
   "/admin/settings": "Settings",

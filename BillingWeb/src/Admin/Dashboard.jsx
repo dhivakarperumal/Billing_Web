@@ -935,7 +935,7 @@ const Dashboard = () => {
         {/* ANALYTICS CHART + GLASS CALENDAR */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
           {/* Revenue & Bills Analytics */}
-          <div className="xl:col-span-8 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div className="xl:col-span-8 min-w-0 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
               <div>
                 <h2 className="text-base font-black text-slate-900">
@@ -972,7 +972,7 @@ const Dashboard = () => {
               </div>
             </div>
 
-            <div className="h-[300px] w-full">
+            <div className="h-[300px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 {chartMode === "revenue" ? (
                   <AreaChart
@@ -1204,7 +1204,7 @@ const Dashboard = () => {
 
             {analytics.categoryData.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-4 my-auto">
-                <div className="sm:col-span-6 h-60 relative">
+                <div className="sm:col-span-6 h-60 min-w-0 relative">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie

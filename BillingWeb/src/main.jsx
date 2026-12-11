@@ -1,11 +1,10 @@
-import React, { StrictMode } from "react";
+import React from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { AuthProvider } from "./PrivateRouter/AuthContext.jsx";
-import { StoreProvider } from "./PrivateRouter/StoreContext.jsx";
 import PrivateRoute from "./PrivateRouter/PrivateRouter.jsx";
 import { AdminProvider } from "./PrivateRouter/AdminContext.jsx";
 import { Toaster } from "react-hot-toast";
@@ -31,6 +30,7 @@ const AddStock = React.lazy(() => import("./Admin/Pages/AddStock.jsx"));
 const Users = React.lazy(() => import("./Admin/Pages/Users.jsx"));
 const Dealers = React.lazy(() => import("./Admin/Pages/Dealers.jsx"));
 const AddDealer = React.lazy(() => import("./Admin/Pages/AddDealer.jsx"));
+const AddInvoice = React.lazy(() => import("./Admin/Pages/AddInvoice.jsx"));
 
 
 const Reviews = React.lazy(() => import("./Admin/Pages/Reviews.jsx"));
@@ -82,6 +82,7 @@ const router = createBrowserRouter([
       { path: "users/all", element: lazy(<Users />) },
       { path: "dealers", element: lazy(<Dealers />) },
       { path: "dealers/add", element: lazy(<AddDealer />) },
+      { path: "invoices/add", element: lazy(<AddInvoice />) },
 
       { path: "billing", element: lazy(<Billing />) },
       { path: "billing/create", element: lazy(<CreateBilling />) },
@@ -101,12 +102,8 @@ const router = createBrowserRouter([
 createRoot(document.getElementById("root")).render(
   <GoogleOAuthProvider clientId="92181265196-n9a9p26qe601hg7lar8acq6s4f1cknq7.apps.googleusercontent.com">
     <AuthProvider>
-      <StoreProvider>
-        <Toaster position="top-left" reverseOrder={false} />
-        
-          <RouterProvider router={router} />
-       
-      </StoreProvider>
+      <Toaster position="top-left" reverseOrder={false} />
+      <RouterProvider router={router} />
     </AuthProvider>
   </GoogleOAuthProvider>
 );
