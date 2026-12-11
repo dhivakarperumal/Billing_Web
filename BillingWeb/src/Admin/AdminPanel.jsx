@@ -22,7 +22,13 @@ const AdminLayout = () => {
     }, []);
 
     return (
-        <div className="admin-root flex min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 text-slate-900">
+        <div className="admin-root relative flex min-h-screen bg-gradient-to-br from-slate-100 via-rose-50/50 to-sky-50/80 text-slate-900 overflow-x-hidden">
+            {/* Shared Ambient Glass Backdrop */}
+            <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+                <div className="absolute -top-28 -left-24 w-[28rem] h-[28rem] rounded-full bg-rose-300/30 blur-3xl" />
+                <div className="absolute top-1/4 -right-24 w-[26rem] h-[26rem] rounded-full bg-sky-300/30 blur-3xl" />
+                <div className="absolute -bottom-28 left-1/3 w-[26rem] h-[26rem] rounded-full bg-amber-200/25 blur-3xl" />
+            </div>
 
             {/* Sidebar */}
             <Sidebar
@@ -35,9 +41,9 @@ const AdminLayout = () => {
             {/* Main Content */}
             <div
                 className={`
-          flex flex-col flex-1 min-w-0 min-h-screen
+          relative z-10 flex flex-col flex-1 min-w-0 min-h-screen
           transition-all duration-300 ease-in-out
-          ${isLargeScreen ? (sidebarCollapsed ? "lg:ml-20" : "lg:ml-64") : ""}
+          ${isLargeScreen ? (sidebarCollapsed ? "lg:ml-20" : "lg:ml-72") : ""}
         `}
             >
                 {/* Header */}

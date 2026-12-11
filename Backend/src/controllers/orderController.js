@@ -26,7 +26,7 @@ export const createOrder = async (req, res) => {
 
             if (productRows.length > 0) {
                 const product = productRows[0];
-                let currentStock = product.total_stock || 0;
+                let currentStock = parseInt(product.total_stock) || 0;
                 let variants = [];
                 
                 try {
@@ -39,6 +39,9 @@ export const createOrder = async (req, res) => {
                 // Decrement overall stock
                 const newTotalStock = Math.max(0, currentStock - item.quantity);
 
+                // Determine new status based on remaining stock
+                const newStatus = newTotalStock <= 0 ? "Out of Stock" : newTotalStock < 10 ? "Low Stock" : "Active";
+
                 // Decrement variant stock if applicable
                 if (item.variant_info) {
                     variants = variants.map(v => {
@@ -50,10 +53,10 @@ export const createOrder = async (req, res) => {
                     });
                 }
 
-                // Update product table
+                // Update product table with new stock AND status
                 await connection.query(
-                    "UPDATE products SET total_stock = ?, variants = ? WHERE id = ?",
-                    [newTotalStock, JSON.stringify(variants), item.product_id]
+                    "UPDATE products SET total_stock = ?, variants = ?, status = ? WHERE id = ?",
+                    [newTotalStock, JSON.stringify(variants), newStatus, item.product_id]
                 );
             }
         }

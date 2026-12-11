@@ -3,24 +3,16 @@ import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Package,
-  ShoppingCart,
   Users,
-  MessageSquare,
   BarChart3,
   X,
   ChevronDown,
   ChevronLeft,
-  Home,
-  Tag,
   PlusCircle,
   List,
   Layers,
-  Truck,
-  XCircle,
   Archive,
   Handshake,
-  Video,
-  Image
 } from "lucide-react";
 
 import { useAuth } from "../PrivateRouter/AuthContext";
@@ -42,8 +34,6 @@ const navItems = [
 
   { path: "/billing/create", label: "Create Bill", icon: PlusCircle },
 
- 
-
   { path: "/users/all", label: "Customers", icon: Users },
   {
     label: "Dealers",
@@ -53,11 +43,9 @@ const navItems = [
       { path: "/invoices/add", label: "New Invoice", icon: PlusCircle },
     ],
   },
- 
-  
+
   { path: "/reports", label: "Reports", icon: BarChart3 },
   { path: "/more", label: "More", icon: Layers },
-  // { path: "/", label: "Back Home", icon: Home },
 ];
 
 /* ================= SIDEBAR ================= */
@@ -66,44 +54,49 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
   const location = useLocation();
   const [openMenu, setOpenMenu] = useState(null);
 
-  /* ================= ACTIVE ROUTE MAP ================= */
-  const activeRouteMap = {
-    "/products": ["/products/all", "/products/add", "/products/category"],
-    "/users": ["/users/all"],
-  };
-
-  /* ================= HELPERS & LOGIC ================= */
   const isActiveRoute = (item) => {
     const currentPath = location.pathname;
 
-    // 1. Strict exact match for root routes to prevent Dashboard/BackHome overlap
     if (item.path === "/" || item.path === "" || item.exact) {
-      return currentPath === item.path || (currentPath === "/" && item.path === "");
+      return currentPath === "/" || currentPath === item.path;
     }
 
-    // 2. Dropdown parent check: check if any child is perfectly active or a sub-path
     if (item.children) {
-      return item.children.some(child =>
-        currentPath === child.path || currentPath.startsWith(child.path + "/")
+      return item.children.some(
+        (child) =>
+          currentPath === child.path ||
+          currentPath.startsWith(`${child.path}/`)
       );
     }
 
-    // 3. Normal item check: match exact or match as a parent path (with boundary)
     if (item.path) {
-      return currentPath === item.path || currentPath.startsWith(item.path + "/");
+      return (
+        currentPath === item.path || currentPath.startsWith(`${item.path}/`)
+      );
     }
 
     return false;
   };
 
-  /* Dropdown logic - only one open at a time */
   const toggleMenu = (label) => {
-    setOpenMenu(prev => prev === label ? null : label);
+    if (collapsed && onToggleCollapse) {
+      onToggleCollapse();
+      setOpenMenu(label);
+      return;
+    }
+    setOpenMenu((prev) => (prev === label ? null : label));
   };
 
   useEffect(() => {
-    navItems.forEach(item => {
-      if (item.children && isActiveRoute(item)) {
+    const currentPath = location.pathname;
+    navItems.forEach((item) => {
+      if (
+        item.children?.some(
+          (child) =>
+            currentPath === child.path ||
+            currentPath.startsWith(`${child.path}/`)
+        )
+      ) {
         setOpenMenu(item.label);
       }
     });
@@ -114,52 +107,71 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       {/* ========== MOBILE OVERLAY ========== */}
       <div
         onClick={onClose}
-        className={`fixed inset-0 z-40 bg-black  lg:hidden
-        transition-opacity ${isOpen ? "opacity-100 visible" : "opacity-0 invisible"}`}
+        className={`fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-sm lg:hidden transition-opacity duration-300 ${
+          isOpen ? "opacity-100 visible" : "opacity-0 invisible"
+        }`}
       />
 
-      {/* ========== SIDEBAR ========== */}
+      {/* ========== GLASS SIDEBAR ========== */}
       <aside
         className={`
-        fixed top-0 left-0 z-50 h-full
-        bg-gradient-to-b from-gray-900 via-gray-900 to-gray-900 border-r border-white/5
-        
-        flex flex-col transition-all duration-300
-        ${isOpen ? "translate-x-0" : "-translate-x-full"}
-        lg:translate-x-0
-        ${collapsed ? "w-20" : "w-64"}
-      `}
+          fixed top-0 left-0 z-50 h-full
+          bg-white/65 backdrop-blur-2xl
+          border-r border-white/85
+          shadow-[8px_0_32px_-8px_rgba(15,23,42,0.08)]
+          flex flex-col transition-all duration-300 ease-in-out
+          ${isOpen ? "translate-x-0" : "-translate-x-full"}
+          lg:translate-x-0
+          ${collapsed ? "w-20" : "w-72"}
+        `}
       >
         {/* ========== LOGO ========== */}
-        <div className="flex items-center gap-3 px-4 py-5 border-b border-white/5 overflow-hidden">
-          <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-lg shadow-primary/20 shrink-0 overflow-hidden">
+        <div
+          className={`flex items-center gap-3 py-4 border-b border-white/75 bg-white/35 overflow-hidden ${
+            collapsed ? "px-3 justify-center" : "px-5"
+          }`}
+        >
+          <div className="w-10 h-10 rounded-2xl bg-white/95 border border-white flex items-center justify-center shadow-sm shadow-rose-500/10 shrink-0 overflow-hidden">
             <img
               src="/logo.png"
               alt="Logo"
               className="w-8 h-8 object-contain"
-              onError={(e) => { e.target.src = "https://ui-avatars.com/api/?name=SP&background=2563EB&color=fff"; }}
+              onError={(e) => {
+                e.target.src =
+                  "https://ui-avatars.com/api/?name=SP&background=D1225B&color=fff";
+              }}
             />
           </div>
 
           {!collapsed && (
             <div className="overflow-hidden">
-              <h1 className="text-md font-black text-white tracking-tighter uppercase leading-none">Billing</h1>
-              <p className="text-[9px] text-blue-300 font-bold tracking-widest uppercase opacity-70 mt-1">
+              <h1 className="text-base font-black text-slate-900 tracking-tight uppercase leading-none">
+                Billing
+              </h1>
+              <p className="text-[10px] text-[#D1225B] font-black tracking-widest uppercase mt-1">
                 Artisan Admin
               </p>
             </div>
           )}
 
           <button
+            type="button"
             onClick={onClose}
-            className="ml-auto p-2 rounded-xl text-white/70 hover:bg-white/5 lg:hidden border border-transparent hover:border-white/10 transition-all"
+            aria-label="Close sidebar"
+            className="ml-auto p-2 rounded-xl text-slate-500 hover:bg-white/80 hover:text-slate-900 lg:hidden border border-transparent hover:border-white transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* ========== NAVIGATION ========== */}
-        <nav className="flex-1 px-3 py-6 space-y-1 overflow-y-auto hide-scrollbar">
+        <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto hide-scrollbar">
+          {!collapsed && (
+            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+              Menu
+            </p>
+          )}
+
           {navItems.map((item) => {
             const Icon = item.icon;
 
@@ -171,23 +183,46 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
               return (
                 <div key={item.label} className="space-y-1">
                   <button
+                    type="button"
+                    title={collapsed ? item.label : undefined}
                     onClick={() => toggleMenu(item.label)}
                     className={`
-                      w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all
-                      ${isMenuOpen || isAnyChildActive
-                        ? "bg-blue-600/10 text-white ring-1 ring-blue-500/30"
-                        : "text-white/80 hover:bg-white/5 hover:text-white"
+                      relative w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all cursor-pointer border
+                      ${collapsed ? "justify-center" : ""}
+                      ${
+                        isMenuOpen || isAnyChildActive
+                          ? "bg-white/85 backdrop-blur-xl text-slate-900 border-white shadow-[0_6px_18px_-6px_rgba(15,23,42,0.1)] ring-1 ring-rose-500/15"
+                          : "border-transparent text-slate-700 hover:bg-white/60 hover:border-white/85 hover:text-slate-900"
                       }
                     `}
                   >
-                    <Icon className="w-5 h-5 shrink-0" />
+                    <span
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all ${
+                        isMenuOpen || isAnyChildActive
+                          ? "bg-rose-500/10 text-[#D1225B]"
+                          : "bg-transparent text-slate-500"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </span>
 
                     {!collapsed && (
                       <>
-                        <span className="flex-1 text-left text-sm font-bold tracking-wide">{item.label}</span>
+                        <span
+                          className={`flex-1 text-left text-sm tracking-wide ${
+                            isMenuOpen || isAnyChildActive
+                              ? "font-extrabold text-slate-900"
+                              : "font-bold"
+                          }`}
+                        >
+                          {item.label}
+                        </span>
                         <ChevronDown
-                          className={`w-4 h-4 transition-transform ${isMenuOpen ? "rotate-180" : ""
-                            }`}
+                          className={`w-4 h-4 transition-transform duration-200 ${
+                            isMenuOpen
+                              ? "rotate-180 text-[#D1225B]"
+                              : "text-slate-400"
+                          }`}
                         />
                       </>
                     )}
@@ -196,12 +231,18 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   {/* ===== SUB MENU ===== */}
                   {!collapsed && (
                     <div
-                      className={`ml-4 pl-4 border-l border-white/5 space-y-1 overflow-y-auto hide-scrollbar transition-all duration-300
-                      ${isMenuOpen ? "max-h-60 opacity-100 py-1" : "max-h-0 opacity-0"}`}
+                      className={`ml-5 pl-3 border-l-2 border-rose-200/70 space-y-1 overflow-hidden transition-all duration-300 ${
+                        isMenuOpen
+                          ? "max-h-64 opacity-100 py-1"
+                          : "max-h-0 opacity-0"
+                      }`}
                     >
                       {item.children.map((sub) => {
                         const SubIcon = sub.icon;
-                        const isActive = location.pathname === sub.path;
+                        const isSubActive =
+                          location.pathname === sub.path ||
+                          (sub.path !== "" &&
+                            location.pathname.startsWith(`${sub.path}/`));
 
                         return (
                           <NavLink
@@ -209,15 +250,25 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                             to={sub.path}
                             onClick={() => isOpen && onClose()}
                             className={`
-                              flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all
-                              ${(location.pathname === sub.path || (sub.path !== "" && location.pathname.startsWith(sub.path)))
-                                ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/30"
-                                : "text-white/70 hover:text-white hover:bg-white/5"
+                              flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition-all border
+                              ${
+                                isSubActive
+                                  ? "bg-white/95 backdrop-blur-md text-[#D1225B] font-extrabold border-white shadow-[0_6px_16px_-6px_rgba(209,34,91,0.28)] ring-1 ring-rose-500/20"
+                                  : "border-transparent font-bold text-slate-600 hover:text-slate-900 hover:bg-white/65 hover:border-white/85"
                               }
                             `}
                           >
-                            <SubIcon className="w-4 h-4 shrink-0" />
-                            <span>{sub.label}</span>
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              <SubIcon
+                                className={`w-4 h-4 shrink-0 ${
+                                  isSubActive ? "text-[#D1225B]" : "text-slate-400"
+                                }`}
+                              />
+                              <span className="truncate">{sub.label}</span>
+                            </span>
+                            {isSubActive && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-[#D1225B] to-[#F25C27] shrink-0" />
+                            )}
                           </NavLink>
                         );
                       })}
@@ -229,62 +280,103 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
 
             /* ===== NORMAL ITEM ===== */
             const isActive = isActiveRoute(item);
+            const targetPath = item.path === "" ? "/" : item.path;
 
             return (
               <NavLink
-                key={item.path}
-                to={item.path}
+                key={item.label}
+                to={targetPath}
                 end={item.exact}
+                title={collapsed ? item.label : undefined}
                 onClick={() => {
                   setOpenMenu(null);
                   if (isOpen) onClose();
                 }}
-                  className={`
-                    flex items-center gap-3 px-4 py-3 rounded-xl transition-all
-                    ${isActive
-                      ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-500/30"
-                      : "text-white/80 hover:bg-blue-500/10 hover:text-white"
-                    }
-                  `}
+                className={`
+                  relative flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all border
+                  ${collapsed ? "justify-center" : ""}
+                  ${
+                    isActive
+                      ? "bg-white/90 backdrop-blur-xl text-slate-900 border-white shadow-[0_10px_24px_-8px_rgba(209,34,91,0.28)] ring-1 ring-rose-500/20"
+                      : "border-transparent text-slate-700 hover:bg-white/60 hover:border-white/85 hover:text-slate-900"
+                  }
+                `}
               >
-                <Icon className="w-5 h-5 shrink-0" />
-                {!collapsed && <span className="text-sm font-bold tracking-wide">{item.label}</span>}
+                {isActive && !collapsed && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full bg-gradient-to-b from-[#D1225B] to-[#F25C27]" />
+                )}
+                <span
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all ${
+                    isActive
+                      ? "bg-gradient-to-br from-[#D1225B] to-[#F25C27] text-white shadow-md shadow-rose-500/30"
+                      : "bg-transparent text-slate-500"
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                </span>
+                {!collapsed && (
+                  <span
+                    className={`text-sm tracking-wide ${
+                      isActive ? "font-extrabold text-slate-900" : "font-bold"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                )}
               </NavLink>
             );
           })}
         </nav>
 
         {/* ========== FOOTER / PROFILE ========== */}
-        {!collapsed && (
-          <div className="p-4 mx-3 mb-6 bg-white/5 rounded-2xl border border-white/5">
-            <p className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 pl-1">System Identity</p>
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-xs font-black bg-gradient-to-r from-blue-600 to-blue-500 shadow-lg shadow-blue-500/40">
-                {profileName?.charAt(0) || "A"}
-              </div>
-              <div className="overflow-hidden">
-                <p className="text-xs font-black text-white truncate">{profileName || "Administrator"}</p>
-                <p className="text-[9px] text-blue-300 font-bold uppercase truncate opacity-70">Master Control</p>
+        <div className="p-3 mb-2">
+          {!collapsed ? (
+            <div className="glass-tile p-3.5 rounded-2xl">
+              <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2.5 pl-0.5">
+                System Identity
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-xs font-black bg-gradient-to-br from-[#D1225B] to-[#F25C27] shadow-md shadow-rose-500/25 shrink-0">
+                  {profileName?.charAt(0)?.toUpperCase() || "A"}
+                </div>
+                <div className="overflow-hidden">
+                  <p className="text-xs font-black text-slate-900 truncate">
+                    {profileName || "Administrator"}
+                  </p>
+                  <p className="text-[10px] text-[#D1225B] font-bold uppercase tracking-wider truncate">
+                    Master Control
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          ) : (
+            <div
+              title={profileName || "Administrator"}
+              className="w-10 h-10 mx-auto rounded-xl flex items-center justify-center text-white text-xs font-black bg-gradient-to-br from-[#D1225B] to-[#F25C27] shadow-md shadow-rose-500/25"
+            >
+              {profileName?.charAt(0)?.toUpperCase() || "A"}
+            </div>
+          )}
+        </div>
 
         {/* ========== COLLAPSE BUTTON ========== */}
         <button
+          type="button"
           onClick={onToggleCollapse}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           className="
-            hidden lg:flex absolute -right-3 top-1/2 -translate-y-1/2
-            w-6 h-6 rounded-full
-            bg-white border border-slate-200
-            shadow-[0_4px_10px_rgba(0,0,0,0.1)]
+            hidden lg:flex absolute -right-3.5 top-1/2 -translate-y-1/2
+            w-7 h-7 rounded-full
+            bg-white/90 backdrop-blur-md border border-white
+            shadow-[0_4px_14px_rgba(15,23,42,0.12)]
             items-center justify-center
-            text-slate-500 hover:text-blue-500 hover:scale-110 transition-all z-50 cursor-pointer
+            text-slate-600 hover:text-[#D1225B] hover:scale-110 transition-all z-50 cursor-pointer
           "
         >
           <ChevronLeft
-            className={`w-4 h-4 transition-transform ${collapsed ? "rotate-180" : ""
-              }`}
+            className={`w-4 h-4 transition-transform duration-300 ${
+              collapsed ? "rotate-180" : ""
+            }`}
           />
         </button>
       </aside>

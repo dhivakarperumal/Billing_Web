@@ -156,7 +156,8 @@ const migrate = async () => {
             { table: "products", column: "rating", type: "DECIMAL(3,2) DEFAULT 0 AFTER supplier" },
             { table: "orders", column: "customer_phone", type: "VARCHAR(50) AFTER customer_name" },
             { table: "orders", column: "items", type: "LONGTEXT AFTER total_amount" },
-            { table: "users", column: "phone", type: "VARCHAR(20) AFTER password" }
+            { table: "users", column: "phone", type: "VARCHAR(20) AFTER password" },
+            { table: "users", column: "is_deleted", type: "TINYINT(1) DEFAULT 0 AFTER role" }
         ];
 
         for (const upgrade of upgrades) {

@@ -26,23 +26,62 @@ export const register = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
         userId = await generateUserID();
 
-        await db.promise().query(
+        const [result] = await db.promise().query(
             "INSERT INTO users (userId, name, email, password, role, phone) VALUES (?, ?, ?, ?, ?, ?)",
             [userId, name, email, hashedPassword, role || 'user', phone || null]
         );
 
-        res.status(201).json({ message: "User registered successfully", userId });
+        const id = result.insertId;
+
+        const token = jwt.sign(
+            { id, role: role || 'user', userId },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        res.status(201).json({ 
+            message: "User registered successfully", 
+            token,
+            user: {
+                id,
+                name,
+                email,
+                role: role || 'user',
+                userId,
+                phone: phone || null
+            }
+        });
     } catch (error) {
         console.error("[register]", error);
 
         // If the users table doesn't yet have a `phone` column, retry without it
         if (error.code === "ER_BAD_FIELD_ERROR" && error.sqlMessage?.includes("phone")) {
             try {
-                await db.promise().query(
+                const hashedPassword = await bcrypt.hash(password, 10);
+                userId = await generateUserID();
+                const [result] = await db.promise().query(
                     "INSERT INTO users (userId, name, email, password, role) VALUES (?, ?, ?, ?, ?)",
-                    [userId, name, email, await bcrypt.hash(password, 10), role || 'user']
+                    [userId, name, email, hashedPassword, role || 'user']
                 );
-                return res.status(201).json({ message: "User registered successfully (phone field not stored)", userId });
+
+                const id = result.insertId;
+                const token = jwt.sign(
+                    { id, role: role || 'user', userId },
+                    process.env.JWT_SECRET,
+                    { expiresIn: "1d" }
+                );
+
+                return res.status(201).json({ 
+                    message: "User registered successfully (phone field not stored)", 
+                    token,
+                    user: {
+                        id,
+                        name,
+                        email,
+                        role: role || 'user',
+                        userId
+                    }
+                });
             } catch (retryError) {
                 console.error("[register retry]", retryError);
                 return res.status(500).json({ message: "Registration failed", error: retryError.message });
@@ -61,8 +100,8 @@ export const login = async (req, res) => {
     const { email, identifier, password } = req.body;
     const loginIdentifier = identifier || email;
     try {
-        const [rows] = await db.promise().query("SELECT * FROM users WHERE email = ? OR name = ?", [loginIdentifier, loginIdentifier]);
-        if (rows.length === 0) return res.status(404).json({ message: "User not found" });
+        const [rows] = await db.promise().query("SELECT * FROM users WHERE (email = ? OR name = ?) AND COALESCE(is_deleted, 0) = 0", [loginIdentifier, loginIdentifier]);
+        if (rows.length === 0) return res.status(404).json({ message: "User not found or account deleted" });
 
         const user = rows[0];
         const isMatch = await bcrypt.compare(password, user.password);
@@ -100,6 +139,11 @@ export const googleLogin = async (req, res) => {
         const { name, email, sub: googleId } = ticket.getPayload();
 
         let [rows] = await db.promise().query("SELECT * FROM users WHERE email = ?", [email]);
+        
+        if (rows.length > 0 && rows[0].is_deleted) {
+            return res.status(403).json({ message: "Account has been deleted" });
+        }
+
         let user;
 
         if (rows.length === 0) {
@@ -136,7 +180,7 @@ export const googleLogin = async (req, res) => {
 
 export const getUsers = async (req, res) => {
     try {
-        const [rows] = await db.promise().query("SELECT id, userId, name, email, role, phone, created_at FROM users");
+        const [rows] = await db.promise().query("SELECT id, userId, name, email, role, phone, created_at FROM users WHERE COALESCE(is_deleted, 0) = 0");
         res.json(rows);
     } catch (error) {
         res.status(500).json({ message: "Failed to fetch users", error: error.message });
@@ -160,8 +204,8 @@ export const updateUser = async (req, res) => {
 export const deleteUser = async (req, res) => {
     const { id } = req.params;
     try {
-        await db.promise().query("DELETE FROM users WHERE id = ?", [id]);
-        res.json({ message: "User deleted successfully" });
+        await db.promise().query("UPDATE users SET is_deleted = 1 WHERE id = ?", [id]);
+        res.json({ message: "User account deleted successfully" });
     } catch (error) {
         res.status(500).json({ message: "Failed to delete user", error: error.message });
     }

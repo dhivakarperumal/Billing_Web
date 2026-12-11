@@ -318,9 +318,9 @@ const Header = ({ onMenuClick }) => {
   return (
     <header
       className="sticky top-0 z-30 
-      bg-white
-      border-b border-slate-200/60
-      shadow-[0_4px_30px_rgba(0,0,0,0.04)]"
+      bg-white/70 backdrop-blur-xl
+      border-b border-white/80
+      shadow-[0_4px_24px_-4px_rgba(15,23,42,0.05)]"
     >
       <div className="flex items-center justify-between px-4 py-3 sm:px-6">
         {/* LEFT */}
