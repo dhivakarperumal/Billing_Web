@@ -457,8 +457,10 @@ const Dashboard = () => {
         title: "Total Revenue",
         value: formatINR(totalRevenue),
         icon: IndianRupee,
-        accent: "from-rose-500 to-orange-500",
-        iconBg: "bg-rose-500/10 text-rose-600",
+        accent: "from-[#D1225B] to-[#F25C27]",
+        cardTint: "from-rose-500/[0.09] via-white/70 to-orange-400/[0.08]",
+        iconShadow: "shadow-rose-500/30",
+        ringHover: "hover:ring-rose-300/60",
         trend: computeTrend(
           thisMonthRevenue,
           lastMonthRevenue,
@@ -472,7 +474,9 @@ const Dashboard = () => {
         value: formatINR(todayRevenue),
         icon: TrendingUp,
         accent: "from-emerald-500 to-teal-500",
-        iconBg: "bg-emerald-500/10 text-emerald-600",
+        cardTint: "from-emerald-500/[0.09] via-white/70 to-teal-400/[0.08]",
+        iconShadow: "shadow-emerald-500/30",
+        ringHover: "hover:ring-emerald-300/60",
         trend: computeTrend(
           todayRevenue,
           yesterdayRevenue,
@@ -485,8 +489,10 @@ const Dashboard = () => {
         title: "Today's Bills",
         value: todayCount,
         icon: ShoppingBag,
-        accent: "from-blue-500 to-indigo-500",
-        iconBg: "bg-blue-500/10 text-blue-600",
+        accent: "from-[#00338D] to-blue-500",
+        cardTint: "from-blue-500/[0.09] via-white/70 to-indigo-400/[0.08]",
+        iconShadow: "shadow-blue-600/30",
+        ringHover: "hover:ring-blue-300/60",
         trend: computeTrend(
           todayCount,
           yesterdayCount,
@@ -499,8 +505,10 @@ const Dashboard = () => {
         title: "This Month Bills",
         value: thisMonthCount,
         icon: BarChart3,
-        accent: "from-violet-500 to-purple-500",
-        iconBg: "bg-violet-500/10 text-violet-600",
+        accent: "from-violet-500 to-purple-600",
+        cardTint: "from-violet-500/[0.09] via-white/70 to-purple-400/[0.08]",
+        iconShadow: "shadow-violet-500/30",
+        ringHover: "hover:ring-violet-300/60",
         trend: computeTrend(
           thisMonthCount,
           lastMonthCount,
@@ -513,8 +521,10 @@ const Dashboard = () => {
         title: "Total Products",
         value: products.length,
         icon: Package,
-        accent: "from-amber-500 to-orange-500",
-        iconBg: "bg-amber-500/10 text-amber-600",
+        accent: "from-[#FF7A00] to-amber-500",
+        cardTint: "from-amber-500/[0.09] via-white/70 to-orange-400/[0.08]",
+        iconShadow: "shadow-amber-500/30",
+        ringHover: "hover:ring-amber-300/60",
         trend: {
           text: `${Object.keys(categoryMap).length} categories`,
           isUp: true,
@@ -527,8 +537,10 @@ const Dashboard = () => {
         title: "Total Stock Units",
         value: totalStockQty.toLocaleString("en-IN"),
         icon: Layers,
-        accent: "from-cyan-500 to-sky-500",
-        iconBg: "bg-cyan-500/10 text-cyan-600",
+        accent: "from-sky-500 to-cyan-500",
+        cardTint: "from-sky-500/[0.09] via-white/70 to-cyan-400/[0.08]",
+        iconShadow: "shadow-sky-500/30",
+        ringHover: "hover:ring-sky-300/60",
         trend: {
           text: `${inStockCount} in stock`,
           isUp: outOfStockItems.length === 0,
@@ -541,8 +553,10 @@ const Dashboard = () => {
         title: "Total Customers",
         value: customerSet.size,
         icon: Users,
-        accent: "from-fuchsia-500 to-pink-500",
-        iconBg: "bg-fuchsia-500/10 text-fuchsia-600",
+        accent: "from-pink-500 to-rose-500",
+        cardTint: "from-pink-500/[0.09] via-white/70 to-rose-400/[0.08]",
+        iconShadow: "shadow-pink-500/30",
+        ringHover: "hover:ring-pink-300/60",
         trend: {
           text: "Unique contacts",
           isUp: true,
@@ -556,7 +570,9 @@ const Dashboard = () => {
         value: orders.length,
         icon: FileText,
         accent: "from-slate-700 to-slate-900",
-        iconBg: "bg-slate-800/10 text-slate-700",
+        cardTint: "from-slate-500/[0.08] via-white/70 to-indigo-400/[0.07]",
+        iconShadow: "shadow-slate-700/25",
+        ringHover: "hover:ring-slate-300/70",
         trend: {
           text: `Avg ${formatINR(avgBill)}`,
           isUp: true,
@@ -698,7 +714,7 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* KPI GLASS CARDS GRID */}
+        {/* KPI SUMMARY GLASS CARDS GRID */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {analytics.kpiCards.map((card) => {
             const Icon = card.icon;
@@ -706,37 +722,53 @@ const Dashboard = () => {
               <div
                 key={card.title}
                 onClick={() => navigate(card.route)}
-                className="glass-panel rounded-3xl p-5 relative overflow-hidden group hover:-translate-y-1 hover:shadow-xl transition-all duration-300 cursor-pointer"
+                className={`relative overflow-hidden rounded-3xl p-5 bg-gradient-to-br ${card.cardTint} backdrop-blur-2xl border border-white/90 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.1),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-white/50 ${card.ringHover} group hover:-translate-y-1.5 hover:shadow-[0_18px_38px_-12px_rgba(15,23,42,0.16)] transition-all duration-300 cursor-pointer flex flex-col justify-between`}
               >
+                {/* Ambient corner glow & subtle glass wave */}
                 <div
-                  className={`absolute -right-6 -top-6 w-24 h-24 rounded-full bg-gradient-to-br ${card.accent} opacity-10 group-hover:opacity-20 blur-xl transition-opacity`}
+                  className={`pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-gradient-to-br ${card.accent} opacity-20 group-hover:opacity-30 blur-2xl transition-opacity`}
                 />
+                <svg
+                  className="pointer-events-none absolute bottom-0 left-0 w-full h-12 opacity-40"
+                  viewBox="0 0 1440 320"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    fill="#ffffff"
+                    d="M0,224L60,208C120,192,240,160,360,165.3C480,171,600,213,720,224C840,235,960,213,1080,186.7C1200,160,1320,128,1380,112L1440,96L1440,320L0,320Z"
+                  />
+                </svg>
 
-                <div className="flex items-start justify-between gap-3 mb-3 relative z-10">
-                  <div>
-                    <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+                {/* Top Accent + Title + 3D Gradient Icon */}
+                <div className="relative z-10 flex items-start justify-between gap-3 mb-4">
+                  <div className="space-y-1.5 min-w-0">
+                    <div
+                      className={`w-7 h-1 rounded-full bg-gradient-to-r ${card.accent}`}
+                    />
+                    <p className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500 truncate">
                       {card.title}
                     </p>
-                    <p className="text-2xl font-black text-slate-900 tracking-tight tabular-nums mt-1">
+                    <p className="text-2xl sm:text-[26px] font-black text-slate-900 tracking-tight tabular-nums leading-none pt-0.5">
                       {card.value}
                     </p>
                   </div>
 
                   <div
-                    className={`w-11 h-11 rounded-2xl ${card.iconBg} backdrop-blur-md flex items-center justify-center border border-white/80 shadow-xs shrink-0`}
+                    className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${card.accent} text-white flex items-center justify-center shadow-lg ${card.iconShadow} ring-2 ring-white/70 group-hover:scale-105 transition-transform shrink-0`}
                   >
                     <Icon className="w-5 h-5" />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] relative z-10 pt-2 border-t border-white/60">
+                {/* Frosted Footer Strip */}
+                <div className="relative z-10 flex items-center justify-between gap-2 bg-white/65 backdrop-blur-md border border-white/90 rounded-2xl px-3 py-2 text-[11px]">
                   <span
-                    className={`inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-full ${
+                    className={`inline-flex items-center gap-1 font-extrabold px-2 py-0.5 rounded-full ${
                       card.trend.hasDelta
                         ? card.trend.isUp
-                          ? "bg-emerald-500/10 text-emerald-700"
-                          : "bg-rose-500/10 text-rose-700"
-                        : "bg-white/70 text-slate-600"
+                          ? "bg-emerald-500/15 text-emerald-700"
+                          : "bg-rose-500/15 text-rose-700"
+                        : "bg-slate-900/[0.05] text-slate-700"
                     }`}
                   >
                     {card.trend.hasDelta &&
@@ -747,9 +779,10 @@ const Dashboard = () => {
                       ))}
                     {card.trend.text}
                   </span>
-                  <span className="text-slate-400 font-semibold flex items-center gap-0.5 group-hover:text-slate-600 transition-colors">
+
+                  <span className="text-slate-500 font-bold flex items-center gap-0.5 group-hover:text-slate-900 transition-colors truncate">
                     {card.subLabel}
-                    <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
                   </span>
                 </div>
               </div>
