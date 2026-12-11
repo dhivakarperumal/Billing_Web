@@ -342,8 +342,9 @@ const Header = ({ onMenuClick }) => {
               >
                 {getPageTitle()}
               </h1>
-              <p className="hidden sm:block text-[10px] text-primary font-bold uppercase tracking-[0.2em] mt-1 opacity-70">
-                Artisan Admin
+              <p className="hidden sm:block text-xs font-medium tracking-wide text-slate-500 mt-1">
+                Hi, welcome{" "}
+                <span className="font-bold text-blue-600">{userName}</span>
               </p>
             </div>
           </div>

@@ -116,18 +116,26 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       <aside
         className={`
           fixed top-0 left-0 z-50 h-full
-          bg-white/65 backdrop-blur-2xl
           border-r border-white/85
-          shadow-[8px_0_32px_-8px_rgba(15,23,42,0.08)]
+          shadow-[8px_0_32px_-8px_rgba(15,23,42,0.12)]
           flex flex-col transition-all duration-300 ease-in-out
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
           lg:translate-x-0
           ${collapsed ? "w-20" : "w-72"}
         `}
       >
+        {/* Frosted Aurora Glass Background */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-b from-[#ffd9e6] via-[#f0e6ff] to-[#d9eeff]">
+          <div className="absolute -top-20 -left-16 w-64 h-64 rounded-full bg-[#D1225B]/35 blur-3xl" />
+          <div className="absolute top-1/3 -right-16 w-56 h-56 rounded-full bg-[#F25C27]/28 blur-3xl" />
+          <div className="absolute bottom-20 -left-16 w-60 h-60 rounded-full bg-violet-500/25 blur-3xl" />
+          <div className="absolute -bottom-20 right-0 w-56 h-56 rounded-full bg-sky-400/35 blur-3xl" />
+          <div className="absolute inset-0 bg-white/35 backdrop-blur-2xl" />
+        </div>
+
         {/* ========== LOGO ========== */}
         <div
-          className={`flex items-center gap-3 py-4 border-b border-white/75 bg-white/35 overflow-hidden ${
+          className={`relative z-10 flex items-center gap-3 py-4 border-b border-white/75 bg-white/35 backdrop-blur-md overflow-hidden ${
             collapsed ? "px-3 justify-center" : "px-5"
           }`}
         >
@@ -149,7 +157,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                 Billing
               </h1>
               <p className="text-[10px] text-[#D1225B] font-black tracking-widest uppercase mt-1">
-                Artisan Admin
+                Billing Admin
               </p>
             </div>
           )}
@@ -165,9 +173,9 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         </div>
 
         {/* ========== NAVIGATION ========== */}
-        <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto hide-scrollbar">
+        <nav className="relative z-10 flex-1 px-3 py-5 space-y-1.5 overflow-y-auto hide-scrollbar">
           {!collapsed && (
-            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500/80">
               Menu
             </p>
           )}
@@ -329,7 +337,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         </nav>
 
         {/* ========== FOOTER / PROFILE ========== */}
-        <div className="p-3 mb-2">
+        <div className="relative z-10 p-3 mb-2">
           {!collapsed ? (
             <div className="glass-tile p-3.5 rounded-2xl">
               <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2.5 pl-0.5">
