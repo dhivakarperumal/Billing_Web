@@ -262,7 +262,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                             to={sub.path}
                             onClick={() => isOpen && onClose()}
                             className={`
-                              flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition-all border
+                              flex items-center justify-between gap-2 px-3 py-3.5 rounded-xl text-xs transition-all border
                               ${
                                 isSubActive
                                   ? "bg-white/95 backdrop-blur-md text-[#D1225B] font-extrabold border-white shadow-[0_6px_16px_-6px_rgba(209,34,91,0.28)] ring-1 ring-rose-500/20"
